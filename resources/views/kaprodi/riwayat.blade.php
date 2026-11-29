@@ -86,12 +86,13 @@
                         </div>
                     @else
                         <div class="overflow-x-auto">
-                            <table class="w-full min-w-[920px] text-left text-xs">
+                            <table class="w-full min-w-[1080px] text-left text-xs">
                                 <thead class="bg-slate-50 text-slate-500">
                                     <tr>
                                         <th class="px-4 py-3 font-semibold">Mahasiswa</th>
                                         <th class="px-4 py-3 font-semibold">Judul Skripsi</th>
-                                        <th class="px-4 py-3 font-semibold">Pembimbing 1 & 2</th>
+                                        <th class="px-4 py-3 font-semibold">Calon Pembimbing</th>
+                                        <th class="px-4 py-3 font-semibold">Dosen Final</th>
                                         <th class="px-4 py-3 font-semibold">Status</th>
                                         <th class="px-4 py-3 font-semibold">Tanggal Disahkan</th>
                                         <th class="px-4 py-3 font-semibold">Nomor SK</th>
@@ -110,6 +111,9 @@
                                             <td class="px-4 py-3 text-slate-600">
                                                 <p>1. {{ $item->nama_dospem_1 }}</p>
                                                 <p class="mt-1">2. {{ $item->nama_dospem_2 }}</p>
+                                            </td>
+                                            <td class="px-4 py-3 font-medium text-slate-700">
+                                                {{ $item->nama_dospem_final ?? 'Belum tercatat' }}
                                             </td>
                                             <td class="px-4 py-3">
                                                 <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700">

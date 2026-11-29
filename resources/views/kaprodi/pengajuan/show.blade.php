@@ -14,6 +14,62 @@
 
     $isDataLama = $status === 'disetujui';
 
+    $flowSteps = [
+        [
+            'title' => 'Mahasiswa mengajukan',
+            'description' => 'Judul dan proposal diterima.',
+            'complete' => true,
+            'active' => false,
+        ],
+        [
+            'title' => 'Kaprodi menunjuk dosen',
+            'description' => $detail->nama_dospem_final
+                ? 'Dosen final: ' . $detail->nama_dospem_final
+                : 'Menunggu penunjukan dosen.',
+            'complete' => $detail->dospem_final_id !== null,
+            'active' => $detail->dospem_final_id === null
+                && in_array($status, ['menunggu', 'disetujui'], true),
+        ],
+        [
+            'title' => 'Dosen melakukan review',
+            'description' => match ($status) {
+                'menunggu review dospem' => 'Menunggu keputusan dosen pembimbing.',
+                'revisi' => 'Menunggu perbaikan dari mahasiswa.',
+                'ditolak' => 'Pengajuan ditolak oleh dosen pembimbing.',
+                'acc dospem', 'acc dosen' => 'Review dosen: ACC.',
+                'disetujui' => 'Pengajuan disetujui pada alur sebelumnya.',
+                'acc final' => 'Review dosen telah disetujui.',
+                default => 'Dimulai setelah dosen ditunjuk.',
+            },
+            'complete' => in_array($status, [
+                'acc dospem',
+                'acc dosen',
+                'disetujui',
+                'ditolak',
+                'acc final',
+            ], true),
+            'active' => in_array($status, [
+                'menunggu review dospem',
+                'revisi',
+            ], true),
+        ],
+        [
+            'title' => 'Kaprodi mengesahkan',
+            'description' => match ($status) {
+                'acc final' => 'Judul telah disahkan dan nomor SK tersedia.',
+                'acc dospem', 'acc dosen' => 'Siap ditinjau untuk pengesahan final.',
+                'disetujui' => $detail->dospem_final_id
+                    ? 'Siap ditinjau untuk pengesahan final.'
+                    : 'Tunjuk dosen final sebelum pengesahan.',
+                'ditolak' => 'Tidak dilanjutkan karena pengajuan ditolak.',
+                default => 'Menunggu hasil review dosen.',
+            },
+            'complete' => $isAccFinal,
+            'active' => $isSiapDisahkan
+                || ($isDataLama && $detail->dospem_final_id !== null),
+        ],
+    ];
+
     $statusClass = match ($status) {
 
         'acc final' => 'bg-emerald-50 text-emerald-700',
@@ -212,6 +268,39 @@
 
             @endif
 
+            <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <h2 class="mb-3 text-xs font-bold text-slate-800">
+                    Alur Pengajuan
+                </h2>
+                <ol class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    @foreach ($flowSteps as $index => $step)
+                        @php
+                            $stepTone = $step['complete']
+                                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                : ($step['active']
+                                    ? 'border-sky-200 bg-sky-50 text-sky-700'
+                                    : 'border-slate-200 bg-slate-50 text-slate-500');
+                            $stepMarker = $step['complete']
+                                ? 'bg-emerald-600 text-white'
+                                : ($step['active']
+                                    ? 'bg-sky-600 text-white'
+                                    : 'bg-slate-200 text-slate-500');
+                        @endphp
+                        <li class="rounded-lg border p-3 {{ $stepTone }}">
+                            <div class="flex items-start gap-2.5">
+                                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold {{ $stepMarker }}">
+                                    {{ $index + 1 }}
+                                </span>
+                                <div>
+                                    <p class="text-[11px] font-bold">{{ $step['title'] }}</p>
+                                    <p class="mt-1 text-[10px] leading-relaxed opacity-80">{{ $step['description'] }}</p>
+                                </div>
+                            </div>
+                        </li>
+                    @endforeach
+                </ol>
+            </section>
+
             <!-- INFORMASI PENGAJUAN -->
 
             <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -338,6 +427,52 @@
 
                     </section>
 
+                    <section class="rounded-xl border border-sky-100 bg-white p-4 shadow-sm">
+                        <div class="mb-3 flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                            <h2 class="text-sm font-bold text-slate-800">
+                                Hasil Review Dosen
+                            </h2>
+                            <span class="rounded-full bg-sky-50 px-2.5 py-1 text-[10px] font-semibold text-sky-700">
+                                {{ $catatanRevisi->count() }} review
+                            </span>
+                        </div>
+
+                        @if ($catatanRevisi->isNotEmpty())
+                            <div class="space-y-3">
+                                @foreach ($catatanRevisi as $review)
+                                    @php
+                                        $reviewTone = match (strtolower($review->status)) {
+                                            'acc' => 'bg-emerald-50 text-emerald-700',
+                                            'revisi' => 'bg-amber-50 text-amber-700',
+                                            'ditolak' => 'bg-rose-50 text-rose-700',
+                                            default => 'bg-slate-100 text-slate-600',
+                                        };
+                                    @endphp
+                                    <article class="rounded-lg border border-slate-100 bg-slate-50 p-3">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <div>
+                                                <p class="text-xs font-semibold text-slate-800">{{ $review->nama_dosen }}</p>
+                                                <p class="mt-0.5 text-[10px] text-slate-400">
+                                                    {{ \Illuminate\Support\Carbon::parse($review->created_at)->format('d M Y, H:i') }}
+                                                </p>
+                                            </div>
+                                            <span class="rounded-full px-2.5 py-1 text-[10px] font-semibold {{ $reviewTone }}">
+                                                {{ $review->status }}
+                                            </span>
+                                        </div>
+                                        <p class="mt-3 whitespace-pre-line break-words text-xs leading-relaxed text-slate-600">
+                                            {{ $review->catatan ?: 'Tidak ada catatan tambahan.' }}
+                                        </p>
+                                    </article>
+                                @endforeach
+                            </div>
+                        @else
+                            <p class="rounded-lg bg-slate-50 px-4 py-5 text-center text-xs text-slate-500">
+                                Belum ada hasil review dari Dosen Pembimbing.
+                            </p>
+                        @endif
+                    </section>
+
                 </div>
 
                 <!-- KOLOM SAMPING -->
@@ -386,6 +521,14 @@
 
                                 </p>
 
+                            </div>
+                            <div class="border-t border-slate-100 pt-3">
+                                <p class="mb-1 text-[10px] text-slate-400">
+                                    Dosen yang Ditunjuk Kaprodi
+                                </p>
+                                <p class="text-xs font-semibold text-slate-700">
+                                    {{ $detail->nama_dospem_final ?? 'Belum ditunjuk' }}
+                                </p>
                             </div>
 
                         </div>

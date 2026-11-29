@@ -275,7 +275,7 @@
                             <div class="space-y-3">
                                 <div>
                                     <p class="mb-1 text-[10px] text-slate-400">
-                                        Pembimbing 1
+                                        Pilihan Mahasiswa 1
                                     </p>
                                     <p class="text-xs font-semibold text-slate-700">
                                         {{ $pengajuan->dospem_1_nama ?? '-' }}
@@ -284,11 +284,25 @@
 
                                 <div class="border-t border-slate-100 pt-3">
                                     <p class="mb-1 text-[10px] text-slate-400">
-                                        Pembimbing 2
+                                        Pilihan Mahasiswa 2
                                     </p>
                                     <p class="text-xs font-semibold text-slate-700">
                                         {{ $pengajuan->dospem_2_nama ?? '-' }}
                                     </p>
+                                </div>
+
+                                <div class="border-t border-slate-100 pt-3">
+                                    <p class="mb-1 text-[10px] text-slate-400">
+                                        {{ $isSudahDisahkanKaprodi ? 'Pembimbing Resmi' : 'Dosen yang Ditunjuk Kaprodi' }}
+                                    </p>
+                                    <p class="text-xs font-semibold text-slate-700">
+                                        {{ $pengajuan->dospem_final_nama ?? 'Belum ditunjuk' }}
+                                    </p>
+                                    @if ($pengajuan->dospem_final_nama && !$isSudahDisahkanKaprodi)
+                                        <p class="mt-1 text-[10px] text-sky-600">
+                                            Ditunjuk untuk meninjau pengajuan.
+                                        </p>
+                                    @endif
                                 </div>
                             </div>
                         </section>

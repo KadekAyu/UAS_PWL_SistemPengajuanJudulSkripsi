@@ -165,10 +165,17 @@ class PengajuanJudulController extends Controller
                 '=',
                 'dospem2.id'
             )
+            ->leftJoin(
+                'users as dospem_final',
+                'pengajuan_judul.dospem_final_id',
+                '=',
+                'dospem_final.id'
+            )
             ->select(
                 'pengajuan_judul.*',
                 'dospem1.name as dospem_1_nama',
-                'dospem2.name as dospem_2_nama'
+                'dospem2.name as dospem_2_nama',
+                'dospem_final.name as dospem_final_nama'
             )
             ->where('pengajuan_judul.id', $id)
             ->where('pengajuan_judul.mahasiswa_id', $user->id)
