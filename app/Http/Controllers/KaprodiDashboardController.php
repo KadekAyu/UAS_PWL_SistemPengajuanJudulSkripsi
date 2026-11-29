@@ -104,7 +104,23 @@ class KaprodiDashboardController extends Controller
             ->orderBy('name')
             ->get(['id', 'name']);
 
-        return view('kaprodi.pengajuan.show', compact('detail', 'daftarDosen'));
+        $catatanRevisi = DB::table('catatan_revisi as catatan')
+            ->join('users as dosen', 'dosen.id', '=', 'catatan.dosen_id')
+            ->where('catatan.pengajuan_id', $pengajuan)
+            ->select([
+                'catatan.status',
+                'catatan.catatan',
+                'catatan.created_at',
+                'dosen.name as nama_dosen',
+            ])
+            ->latest('catatan.created_at')
+            ->get();
+
+        return view('kaprodi.pengajuan.show', compact(
+            'detail',
+            'daftarDosen',
+            'catatanRevisi'
+        ));
     }
 
     // =====================================
@@ -127,6 +143,12 @@ class KaprodiDashboardController extends Controller
                 'surat.pengajuan_id',
                 '=',
                 'pengajuan.id'
+            )
+            ->leftJoin(
+                'users as dospem_final',
+                'dospem_final.id',
+                '=',
+                'pengajuan.dospem_final_id'
             )
             ->where('pengajuan.status', 'ACC Final');
 
@@ -151,6 +173,7 @@ class KaprodiDashboardController extends Controller
                 'mahasiswa.npm',
                 'dospem_1.name as nama_dospem_1',
                 'dospem_2.name as nama_dospem_2',
+                'dospem_final.name as nama_dospem_final',
                 'surat.nomor_sk',
                 'surat.tanggal_disetujui',
             ])
@@ -173,29 +196,43 @@ class KaprodiDashboardController extends Controller
             ->join('users as dospem_1', 'dospem_1.id', '=', 'pengajuan.dospem_1_id')
             ->join('users as dospem_2', 'dospem_2.id', '=', 'pengajuan.dospem_2_id');
 
-        $approvalStatuses = [
+        $statistics = [
+            'menunggu_penunjukan' => DB::table('pengajuan_judul')
+                ->where('status', 'menunggu')
+                ->count(),
+            'menunggu_review' => DB::table('pengajuan_judul')
+                ->where('status', 'Menunggu Review Dospem')
+                ->count(),
+            'siap_disahkan' => DB::table('pengajuan_judul')
+                ->where(function ($query): void {
+                    $query->whereIn('status', ['ACC Dospem', 'ACC Dosen'])
+                        ->orWhere(function ($query): void {
+                            $query->where('status', 'disetujui')
+                                ->whereNotNull('dospem_final_id');
+                        });
+                })
+                ->count(),
+            'disahkan' => DB::table('pengajuan_judul')
+                ->where('status', 'ACC Final')
+                ->count(),
+        ];
+
+        $activeStatuses = [
             'menunggu',
+            'Menunggu Review Dospem',
             'ACC Dospem',
             'ACC Dosen',
             'disetujui',
         ];
 
-        $menungguCount = DB::table('pengajuan_judul')
-            ->whereIn('status', $approvalStatuses)
-            ->count();
-
-        $disahkanCount = DB::table('pengajuan_judul')
-            ->where('status', 'ACC Final')
-            ->count();
-
-        $statistics = [
-            'menunggu' => $menungguCount,
-            'disahkan' => $disahkanCount,
-            'total_diproses' => $menungguCount + $disahkanCount,
-        ];
-
-        $menungguPengesahan = (clone $baseQuery)
-            ->whereIn('pengajuan.status', $approvalStatuses)
+        $pengajuanAktif = (clone $baseQuery)
+            ->leftJoin(
+                'users as dospem_final',
+                'dospem_final.id',
+                '=',
+                'pengajuan.dospem_final_id'
+            )
+            ->whereIn('pengajuan.status', $activeStatuses)
             ->select([
                 'pengajuan.id',
                 'pengajuan.judul',
@@ -209,6 +246,7 @@ class KaprodiDashboardController extends Controller
                 'dospem_1.name as nama_dospem_1',
                 'dospem_2.id as dospem_2_id',
                 'dospem_2.name as nama_dospem_2',
+                'dospem_final.name as nama_dospem_final',
             ])
             ->latest('pengajuan.updated_at')
             ->get();
@@ -220,6 +258,12 @@ class KaprodiDashboardController extends Controller
                 '=',
                 'pengajuan.id'
             )
+            ->leftJoin(
+                'users as dospem_final',
+                'dospem_final.id',
+                '=',
+                'pengajuan.dospem_final_id'
+            )
             ->where('pengajuan.status', 'ACC Final')
             ->select([
                 'pengajuan.id',
@@ -230,6 +274,7 @@ class KaprodiDashboardController extends Controller
                 'mahasiswa.npm',
                 'dospem_1.name as nama_dospem_1',
                 'dospem_2.name as nama_dospem_2',
+                'dospem_final.name as nama_dospem_final',
                 'surat.nomor_sk',
             ])
             ->latest('pengajuan.updated_at')
@@ -238,7 +283,7 @@ class KaprodiDashboardController extends Controller
 
         return view('kaprodi.dashboard', compact(
             'statistics',
-            'menungguPengesahan',
+            'pengajuanAktif',
             'riwayat'
         ));
     }

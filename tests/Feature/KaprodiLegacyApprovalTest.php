@@ -75,6 +75,30 @@ class KaprodiLegacyApprovalTest extends TestCase
             'dospem_final_id' => $dosen->id,
         ]);
 
+        DB::table('catatan_revisi')->insert([
+            'pengajuan_id' => $pengajuanId,
+            'dosen_id' => $dosen->id,
+            'catatan' => 'Review disetujui, lanjutkan pengesahan.',
+            'status' => 'ACC',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->get(route('kaprodi.pengajuan.show', $pengajuanId))
+            ->assertOk()
+            ->assertSee('Dosen final: Dosen Pembimbing')
+            ->assertSee('Hasil Review Dosen')
+            ->assertSee('Review disetujui, lanjutkan pengesahan.');
+
+        $this->actingAs($mahasiswa)
+            ->get(route('mahasiswa.pengajuan.show', $pengajuanId))
+            ->assertOk()
+            ->assertSee('Dosen yang Ditunjuk Kaprodi')
+            ->assertSee('Dosen Pembimbing')
+            ->assertSee('Ditunjuk untuk meninjau pengajuan.');
+
+        $this->actingAs($kaprodi);
+
         $this->post(route('kaprodi.pengajuan.tunjuk-dospem', $pengajuanId), [
             'dospem_final_id' => $dosen->id,
         ])->assertUnprocessable();
@@ -96,5 +120,65 @@ class KaprodiLegacyApprovalTest extends TestCase
             'kaprodi_id' => $kaprodi->id,
             'nomor_sk' => sprintf('SK/%s/%06d', now()->format('Y'), $pengajuanId),
         ]);
+
+        $this->get(route('kaprodi.dashboard'))
+            ->assertOk()
+            ->assertSee('Dosen Final')
+            ->assertSee('Dosen Pembimbing');
+
+        $this->get(route('kaprodi.riwayat'))
+            ->assertOk()
+            ->assertSee('Calon Pembimbing')
+            ->assertSee('Dosen Final')
+            ->assertSee('Dosen Pembimbing');
+    }
+
+    public function test_dashboard_shows_the_assigned_supervisor_while_review_is_pending(): void
+    {
+        $kaprodi = User::create([
+            'name' => 'Kaprodi',
+            'email' => 'kaprodi-review@example.test',
+            'password' => 'secret',
+            'role' => 'kaprodi',
+        ]);
+        $mahasiswa = User::create([
+            'name' => 'Mahasiswa',
+            'npm' => '2417051010',
+            'email' => 'mahasiswa-review@example.test',
+            'password' => 'secret',
+            'role' => 'mahasiswa',
+        ]);
+        $dosen = User::create([
+            'name' => 'Dosen Peninjau',
+            'email' => 'dosen-review@example.test',
+            'password' => 'secret',
+            'role' => 'dospem',
+        ]);
+        $calonLain = User::create([
+            'name' => 'Dosen Calon Lain',
+            'email' => 'dosen-lain@example.test',
+            'password' => 'secret',
+            'role' => 'dospem',
+        ]);
+
+        DB::table('pengajuan_judul')->insert([
+            'mahasiswa_id' => $mahasiswa->id,
+            'judul' => 'Judul Menunggu Review',
+            'abstrak' => 'Abstrak',
+            'file_proposal' => 'proposal.pdf',
+            'dospem_1_id' => $dosen->id,
+            'dospem_2_id' => $calonLain->id,
+            'dospem_final_id' => $dosen->id,
+            'status' => 'Menunggu Review Dospem',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->actingAs($kaprodi)
+            ->get(route('kaprodi.dashboard'))
+            ->assertOk()
+            ->assertSee('Menunggu Review Dospem')
+            ->assertSee('Dosen Peninjau')
+            ->assertSee('Lihat Detail');
     }
 }

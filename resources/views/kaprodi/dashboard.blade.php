@@ -59,12 +59,13 @@
                 @endif
 
                 <!-- STATISTIK -->
-                <section class="mb-5 grid gap-3 sm:grid-cols-3">
+                <section class="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
 
                     @foreach ([
-                        ['label' => 'Menunggu Pengesahan', 'value' => $statistics['menunggu'], 'tone' => 'amber'],
+                        ['label' => 'Menunggu Penunjukan', 'value' => $statistics['menunggu_penunjukan'], 'tone' => 'amber'],
+                        ['label' => 'Menunggu Review Dospem', 'value' => $statistics['menunggu_review'], 'tone' => 'sky'],
+                        ['label' => 'Siap Disahkan', 'value' => $statistics['siap_disahkan'], 'tone' => 'blue'],
                         ['label' => 'Sudah Disahkan', 'value' => $statistics['disahkan'], 'tone' => 'emerald'],
-                        ['label' => 'Total Diproses Kaprodi', 'value' => $statistics['total_diproses'], 'tone' => 'sky'],
                     ] as $card)
 
                         <article class="rounded-xl border border-slate-200 bg-white px-4 py-3">
@@ -79,6 +80,7 @@
 
                             <div class="mt-2 h-1 w-9 rounded-full {{ [
                                 'sky' => 'bg-sky-400',
+                                'blue' => 'bg-blue-500',
                                 'amber' => 'bg-amber-400',
                                 'emerald' => 'bg-emerald-500',
                             ][$card['tone']] }}"></div>
@@ -100,26 +102,26 @@
                             </h2>
 
                             <p class="mt-1 text-xs text-slate-500">
-                                Daftar pengajuan mahasiswa yang menunggu penunjukan dosen atau pengesahan akhir.
+                                Daftar pengajuan aktif pada tahap penunjukan, review dosen, atau pengesahan.
                             </p>
                         </div>
 
                         <span class="rounded-full bg-amber-50 px-3 py-1 text-[10px] font-semibold text-amber-700">
-                            {{ $menungguPengesahan->count() }} menunggu
+                            {{ $pengajuanAktif->count() }} aktif
                         </span>
 
                     </div>
 
-                    @if ($menungguPengesahan->isEmpty())
+                    @if ($pengajuanAktif->isEmpty())
 
                         <div class="border-t border-slate-100 px-5 py-7 text-center">
 
                             <h3 class="text-xs font-semibold text-slate-700">
-                                Belum Ada Pengajuan untuk Disahkan
+                                Tidak Ada Pengajuan Aktif
                             </h3>
 
                             <p class="mt-1 text-xs text-slate-500">
-                                Pengajuan akan tampil setelah mendapat persetujuan kedua dosen pembimbing.
+                                Pengajuan akan tampil di sini saat menunggu penunjukan, review dosen, atau pengesahan.
                             </p>
 
                         </div>
@@ -140,7 +142,7 @@
 
                                 <div class="divide-y divide-slate-100">
 
-                                    @foreach ($menungguPengesahan as $pengajuan)
+                                    @foreach ($pengajuanAktif as $pengajuan)
 
                                         <div class="grid grid-cols-[1.1fr_0.9fr_2fr_1fr_0.65fr] items-center gap-4 px-5 py-3 text-xs transition hover:bg-sky-50/50">
 
@@ -156,15 +158,20 @@
                                                 {{ $pengajuan->judul }}
                                             </span>
 
-                                            <span>
+                                            <span class="space-y-1">
                                                 <span class="rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-medium text-amber-700">
                                                     {{ $pengajuan->status }}
                                                 </span>
+                                                @if ($pengajuan->nama_dospem_final)
+                                                    <span class="block text-[10px] text-slate-500">
+                                                        Dosen: {{ $pengajuan->nama_dospem_final }}
+                                                    </span>
+                                                @endif
                                             </span>
 
                                             <a href="{{ route('kaprodi.pengajuan.show', $pengajuan->id) }}"
                                                class="inline-flex w-fit items-center justify-center rounded-md bg-blue-500 px-3 py-1.5 text-[10px] font-semibold text-white transition hover:bg-blue-600">
-                                                Review
+                                                Lihat Detail
                                             </a>
 
                                         </div>
@@ -233,7 +240,7 @@
                                         <tr>
                                             <th class="px-5 py-3 font-semibold">Mahasiswa</th>
                                             <th class="px-5 py-3 font-semibold">Judul</th>
-                                            <th class="px-5 py-3 font-semibold">Pembimbing 1 & 2</th>
+                                            <th class="px-5 py-3 font-semibold">Dosen Final</th>
                                             <th class="px-5 py-3 font-semibold">Status</th>
                                             <th class="px-5 py-3 font-semibold">Nomor SK</th>
                                         </tr>
@@ -261,8 +268,7 @@
                                                 </td>
 
                                                 <td class="px-5 py-3 text-slate-600">
-                                                    <p>{{ $item->nama_dospem_1 }}</p>
-                                                    <p class="text-[11px] text-slate-500">{{ $item->nama_dospem_2 }}</p>
+                                                    {{ $item->nama_dospem_final ?? 'Belum ditetapkan' }}
                                                 </td>
 
                                                 <td class="px-5 py-3">
