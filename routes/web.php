@@ -303,3 +303,5 @@ Route::post('/logout', function (Request $request) {
     return redirect('/login');
 
 })->name('logout');
+
+Route::view('/', 'landing')->name('landing');

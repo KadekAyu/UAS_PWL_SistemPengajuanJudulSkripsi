@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -53,10 +52,61 @@
             'ACC Dospem',
         ], true) && !$reviewSaya;
     @endphp
+
+    <style>
+        /* =====================================
+           DETAIL GRID DAN KESEJAJARAN CARD
+        ===================================== */
+
+        @media (min-width: 768px) {
+            .detail-grid {
+                align-items: stretch;
+            }
+
+            .detail-grid > div {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .detail-grid > div > .detail-card:last-child {
+                flex: 1;
+            }
+        }
+
+        /* =====================================
+           SCROLL RIWAYAT CATATAN
+        ===================================== */
+
+        .riwayat-scroll {
+            max-height: 110px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-right: 5px;
+        }
+
+        .riwayat-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .riwayat-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+
+        .riwayat-scroll::-webkit-scrollbar-thumb {
+            background: #bae6fd;
+            border-radius: 10px;
+        }
+
+        .riwayat-scroll::-webkit-scrollbar-thumb:hover {
+            background: #7dd3fc;
+        }
+    </style>
 </head>
 
 <body class="min-h-screen bg-[#E8F5FF] text-slate-800">
 
+    {{-- CUSTOM TOAST --}}
     <div id="customToast" class="custom-toast" role="alert" aria-live="assertive">
         <div class="toast-icon">
             <i data-lucide="alert-circle" class="h-5 w-5"></i>
@@ -80,6 +130,7 @@
 
         <main class="min-w-0 flex-1">
 
+            {{-- TOPBAR --}}
             <x-topbar-dospem>
                 <div class="flex items-center gap-2 text-xs font-medium text-slate-600">
                     <i data-lucide="house" class="h-4 w-4 text-slate-400"></i>
@@ -98,14 +149,12 @@
                 </div>
             </x-topbar-dospem>
 
-            {{-- PAGE CONTENT --}}
             <div class="p-4 md:p-6">
 
                 {{-- HEADER DETAIL --}}
                 <header class="mb-5 flex flex-wrap items-center justify-between gap-3">
-
                     <div>
-                        <h1 class="text-xl font-bold tracking-tight text-slate-800">
+                        <h1 class="mt-1 text-xl font-bold tracking-tight text-sky-900">
                             Detail Pengajuan
                         </h1>
 
@@ -118,9 +167,9 @@
                         <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
                         {{ ucfirst($pengajuan->status) }}
                     </span>
-
                 </header>
 
+                {{-- NOTIFIKASI --}}
                 @if (session('success'))
                     <div class="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-700">
                         {{ session('success') }}
@@ -230,44 +279,6 @@
                             </div>
                         </section>
 
-                        {{-- RIWAYAT CATATAN REVISI --}}
-                        <section class="detail-card">
-                            <div class="section-heading">
-                                <div class="section-icon">
-                                    <i data-lucide="history" class="h-4 w-4"></i>
-                                </div>
-                                <h2 class="section-title">Riwayat Catatan Revisi</h2>
-                            </div>
-
-                            @if (count($riwayatCatatan) > 0)
-                                <div class="space-y-2.5">
-                                    @foreach ($riwayatCatatan as $item)
-                                        <div class="rounded-lg border border-slate-100 bg-slate-50/80 p-3">
-                                            <div class="flex items-center justify-between gap-2 text-[11px]">
-                                                <span class="font-semibold text-slate-700">
-                                                    {{ $item->nama_dosen ?? ($item->dosen_nama ?? 'Dosen') }}
-                                                </span>
-
-                                                @if (!empty($item->created_at))
-                                                    <span class="text-[10px] text-slate-400">
-                                                        {{ \Carbon\Carbon::parse($item->created_at)->format('d/m/Y H:i') }}
-                                                    </span>
-                                                @endif
-                                            </div>
-
-                                            <p class="mt-1 whitespace-pre-line break-words text-xs text-slate-600">
-                                                {{ $item->catatan ?? ($item->catatan_revisi ?? ($item->komentar ?? '-')) }}
-                                            </p>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            @else
-                                <p class="text-xs text-slate-400">
-                                    Belum ada catatan revisi untuk pengajuan ini.
-                                </p>
-                            @endif
-                        </section>
-
                     </div>
 
                     {{-- KOLOM KANAN --}}
@@ -337,8 +348,9 @@
                         </section>
 
                         {{-- REVIEW PENGAJUAN --}}
-                        <section class="detail-card review-card">
-                            <div class="section-heading">
+                        <section class="detail-card review-card bg-white">
+
+                            <div class="section-heading !mb-3">
                                 <div class="section-icon">
                                     <i data-lucide="clipboard-check" class="h-4 w-4"></i>
                                 </div>
@@ -352,86 +364,153 @@
                             </div>
 
                             @if ($bolehReview)
+
                                 <form id="reviewForm"
                                       action="{{ route('dospem.pengajuan.review', $pengajuan->id) }}"
                                       method="POST">
                                     @csrf
 
                                     <div>
-                                        <label for="catatan" class="mb-1.5 block text-xs font-semibold text-slate-700">
+                                        <label for="catatan" class="mb-1 block text-[11px] font-semibold text-slate-700">
                                             Catatan Review
                                         </label>
 
                                         <textarea
                                             id="catatan"
                                             name="catatan"
-                                            rows="4"
-                                            placeholder="Tuliskan catatan atau masukan untuk mahasiswa..."
-                                            class="review-textarea"
+                                            rows="2"
+                                            placeholder="Tuliskan catatan atau masukan..."
+                                            class="review-textarea w-full rounded-lg border border-slate-200 px-3 py-2 text-[11px] leading-5 focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-100"
+                                            style="min-height: 58px; max-height: 58px; resize: none;"
                                         >{{ old('catatan') }}</textarea>
 
                                         @error('catatan')
-                                            <p class="mt-1 text-[11px] text-rose-600">
+                                            <p class="mt-1 text-[10px] text-rose-600">
                                                 {{ $message }}
                                             </p>
                                         @enderror
                                     </div>
 
-                                    <div class="decision-area">
-                                        <p class="mb-2 text-xs font-semibold text-slate-700">
+                                    <div class="mt-3">
+                                        <p class="mb-1.5 text-[11px] font-semibold text-slate-700">
                                             Keputusan Review
                                         </p>
 
-                                        <div class="decision-grid">
+                                        <div class="grid grid-cols-3 gap-1.5">
+
                                             <button type="submit"
                                                     name="status"
                                                     value="ACC"
-                                                    class="decision-button border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100">
-                                                <i data-lucide="check-circle" class="h-4 w-4"></i>
-                                                <span>ACC Pengajuan</span>
+                                                    class="inline-flex items-center justify-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-1.5 py-1.5 text-[9px] font-semibold text-emerald-700 transition hover:bg-emerald-100">
+                                                <i data-lucide="check-circle" class="h-3 w-3"></i>
+                                                <span>ACC</span>
                                             </button>
 
                                             <button type="submit"
                                                     name="status"
                                                     value="Revisi"
-                                                    class="decision-button border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100">
-                                                <i data-lucide="message-square-text" class="h-4 w-4"></i>
-                                                <span>Minta Revisi</span>
+                                                    class="inline-flex items-center justify-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-1.5 text-[9px] font-semibold text-amber-700 transition hover:bg-amber-100">
+                                                <i data-lucide="message-square-text" class="h-3 w-3"></i>
+                                                <span>Revisi</span>
                                             </button>
 
                                             <button type="submit"
                                                     name="status"
                                                     value="Ditolak"
-                                                    class="decision-button border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100">
-                                                <i data-lucide="x-circle" class="h-4 w-4"></i>
-                                                <span>Tolak Pengajuan</span>
+                                                    class="inline-flex items-center justify-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-1.5 py-1.5 text-[9px] font-semibold text-rose-700 transition hover:bg-rose-100">
+                                                <i data-lucide="x-circle" class="h-3 w-3"></i>
+                                                <span>Tolak</span>
                                             </button>
+
                                         </div>
                                     </div>
                                 </form>
+
                             @else
-                                <div class="rounded-xl border border-sky-100 bg-sky-50 p-5 text-center">
-                                    <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white text-sky-600">
-                                        <i data-lucide="check-circle-2" class="h-6 w-6"></i>
+
+                                <div class="rounded-lg border border-sky-100 bg-sky-50 p-3 text-center">
+
+                                    <div class="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-white text-sky-600">
+                                        <i data-lucide="check-circle-2" class="h-5 w-5"></i>
                                     </div>
 
-                                    <h3 class="text-sm font-bold text-slate-800">
+                                    <h3 class="text-xs font-bold text-slate-800">
                                         Review Pengajuan Telah Selesai
                                     </h3>
 
-                                    <p class="mt-2 text-xs leading-6 text-slate-600">
-                                        Pengajuan ini telah mendapatkan keputusan. Riwayat catatan tetap dapat dilihat di sebelah kiri.
+                                    <p class="mt-1 text-[10px] leading-5 text-slate-600">
+                                        Pengajuan ini telah mendapatkan keputusan. Riwayat catatan tetap dapat dilihat di bawah.
                                     </p>
 
-                                    <div class="mt-3 inline-flex rounded-full bg-white px-4 py-2 text-xs font-semibold text-sky-700">
+                                    <div class="mt-2 inline-flex rounded-full bg-white px-3 py-1 text-[10px] font-semibold text-sky-700">
                                         Status: {{ $pengajuan->status }}
                                     </div>
 
-                                    <p class="mt-3 text-[11px] text-slate-500">
-                                        Review baru tersedia jika pengajuan kembali berstatus Menunggu Review Dospem.
+                                </div>
+
+                            @endif
+
+                        </section>
+
+                        {{-- RIWAYAT CATATAN REVISI --}}
+                        <section class="detail-card">
+
+                            <div class="section-heading">
+                                <div class="section-icon">
+                                    <i data-lucide="history" class="h-4 w-4"></i>
+                                </div>
+
+                                <div>
+                                    <h2 class="section-title">Riwayat Catatan Revisi</h2>
+                                    <p class="mt-0.5 text-[10px] text-slate-500">
+                                        Catatan dan masukan dari dosen pembimbing.
                                     </p>
                                 </div>
+                            </div>
+
+                            @if (count($riwayatCatatan) > 0)
+
+                                <div class="riwayat-scroll space-y-2">
+
+                                    @foreach ($riwayatCatatan as $item)
+
+                                        <div class="rounded-lg border border-slate-100 bg-slate-50/80 p-2.5">
+
+                                            <div class="flex items-center justify-between gap-2 text-[11px]">
+
+                                                <span class="font-semibold text-slate-700">
+                                                    {{ $item->nama_dosen ?? ($item->dosen_nama ?? 'Dosen') }}
+                                                </span>
+
+                                                @if (!empty($item->created_at))
+                                                    <span class="shrink-0 text-[10px] text-slate-400">
+                                                        {{ \Carbon\Carbon::parse($item->created_at)->format('d/m/Y H:i') }}
+                                                    </span>
+                                                @endif
+
+                                            </div>
+
+                                            <p class="mt-1 whitespace-pre-line break-words text-[11px] leading-4 text-slate-600">
+                                                {{ $item->catatan ?? ($item->catatan_revisi ?? ($item->komentar ?? '-')) }}
+                                            </p>
+
+                                        </div>
+
+                                    @endforeach
+
+                                </div>
+
+                            @else
+
+                                <div class="rounded-lg border border-dashed border-slate-200 bg-slate-50/50 px-3 py-4 text-center">
+                                    <i data-lucide="message-square" class="mx-auto mb-2 h-5 w-5 text-slate-300"></i>
+                                    <p class="text-xs text-slate-400">
+                                        Belum ada catatan revisi untuk pengajuan ini.
+                                    </p>
+                                </div>
+
                             @endif
+
                         </section>
 
                     </div>
@@ -442,6 +521,7 @@
         </main>
     </div>
 
+    {{-- JAVASCRIPT --}}
     <script>
         lucide.createIcons();
 

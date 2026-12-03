@@ -9,9 +9,6 @@ use Illuminate\Support\Facades\Storage;
 
 class DospemDashboardController extends Controller
 {
-    // =====================================
-    // MEMASTIKAN DOSEN MERUPAKAN PEMBIMBING
-    // =====================================
     private function aksesPengajuan($query, int $userId)
     {
         return $query->where(function ($q) use ($userId) {
@@ -20,10 +17,6 @@ class DospemDashboardController extends Controller
         });
     }
 
-    // =====================================
-    // MENGAMBIL REVIEW TERAKHIR DOSEN
-    // PADA PUTARAN REVIEW SAAT INI
-    // =====================================
     private function reviewSaya($pengajuanId, $reviewKe, $dosenId)
     {
         return DB::table('catatan_revisi')
@@ -35,9 +28,7 @@ class DospemDashboardController extends Controller
             ->first();
     }
 
-    // =====================================
     // DASHBOARD DOSEN PEMBIMBING
-    // =====================================
     public function index()
     {
         $user = Auth::user();
@@ -101,7 +92,7 @@ class DospemDashboardController extends Controller
                 'Menunggu Review Dospem',
                 'ACC Dospem',
             ], true) && !$item->review_saya;
-        });
+        })->values();
 
         $riwayat = DB::table('catatan_revisi as cr')
             ->join('pengajuan_judul as p', 'cr.pengajuan_id', '=', 'p.id')
@@ -129,9 +120,7 @@ class DospemDashboardController extends Controller
         ));
     }
 
-    // =====================================
     // DAFTAR PENGAJUAN MASUK
-    // =====================================
     public function pengajuanMasuk()
     {
         $user = Auth::user();
@@ -181,9 +170,7 @@ class DospemDashboardController extends Controller
         ));
     }
 
-    // =====================================
     // DETAIL PENGAJUAN
-    // =====================================
     public function detail($id)
     {
         $user = Auth::user();
@@ -253,10 +240,7 @@ class DospemDashboardController extends Controller
         ));
     }
 
-    // =====================================
     // PROSES REVIEW DOSEN
-    // KEDUA DOSEN WAJIB ACC
-    // =====================================
     public function review(Request $request, $id)
     {
         $user = Auth::user();
@@ -312,10 +296,7 @@ class DospemDashboardController extends Controller
                 ->exists();
 
             if ($sudahReview) {
-                abort(
-                    403,
-                    'Kamu sudah memberikan keputusan pada putaran review ini.'
-                );
+                abort(403, 'Kamu sudah memberikan keputusan pada putaran review ini.');
             }
 
             $now = now();
@@ -335,7 +316,6 @@ class DospemDashboardController extends Controller
             } elseif ($validated['status'] === 'Ditolak') {
                 $statusPengajuan = 'ditolak';
             } else {
-                // Periksa keputusan terakhir kedua dosen.
                 $dosenIds = array_filter([
                     $pengajuan->dospem_1_id,
                     $pengajuan->dospem_2_id,
@@ -385,9 +365,7 @@ class DospemDashboardController extends Controller
             ->with('success', $pesan);
     }
 
-    // =====================================
     // MELIHAT FILE PROPOSAL
-    // =====================================
     public function proposal($id)
     {
         $user = Auth::user();
@@ -420,9 +398,7 @@ class DospemDashboardController extends Controller
         );
     }
 
-    // =====================================
     // RIWAYAT REVIEW DOSEN
-    // =====================================
     public function riwayatReview()
     {
         $user = Auth::user();
@@ -449,10 +425,7 @@ class DospemDashboardController extends Controller
         ));
     }
 
-    // =====================================
     // MAHASISWA BIMBINGAN
-    // HANYA PENGAJUAN ACC FINAL
-    // =====================================
     public function mahasiswaBimbingan()
     {
         $user = Auth::user();
@@ -490,9 +463,7 @@ class DospemDashboardController extends Controller
         ));
     }
 
-    // =====================================
     // PROFIL DOSEN
-    // =====================================
     public function profil()
     {
         $user = Auth::user();

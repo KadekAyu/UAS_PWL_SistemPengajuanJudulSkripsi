@@ -107,7 +107,7 @@
             <div class="page-content min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-6">
 
                 <header class="mb-4">
-                    <h1 class="text-xl font-bold tracking-tight text-slate-800">
+                    <h1 class="mt-1 text-xl font-bold tracking-tight text-sky-900">
                         Pengajuan Judul
                     </h1>
 
@@ -121,18 +121,24 @@
                 <!-- STATUS ACC FINAL -->
                 @if ($isAccFinal)
 
-                    <div class="rounded-xl border border-emerald-200 bg-white p-5 shadow-sm">
+                    <div class="w-full overflow-hidden rounded-xl border border-emerald-200 bg-white shadow-sm">
 
-                        <div class="flex items-start gap-3">
+                        <!-- INFORMASI PENGESAHAN -->
+                        <div class="flex items-start gap-3 border-b border-emerald-100 bg-emerald-50/60 px-4 py-4">
 
-                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50">
+                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-emerald-200">
                                 <svg class="h-5 w-5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="m5 12 4 4L19 6"/>
                                 </svg>
                             </div>
 
-                            <div class="min-w-0">
-                                <h2 class="text-sm font-bold text-emerald-700">
+                            <div class="min-w-0 flex-1">
+
+                                <span class="mb-1 inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                                    Pengajuan disetujui
+                                </span>
+
+                                <h2 class="text-sm font-bold text-emerald-800">
                                     Judul Skripsi Telah Disahkan
                                 </h2>
 
@@ -141,20 +147,48 @@
                                     Pengajuan ini sudah selesai dan tidak perlu mengirim pengajuan judul baru.
                                 </p>
 
-                                <div class="mt-3 rounded-lg bg-emerald-50 px-3 py-2.5">
-                                    <p class="text-[10px] font-semibold uppercase tracking-wide text-emerald-700">
-                                        Judul yang disahkan
-                                    </p>
+                            </div>
 
-                                    <p class="mt-1 text-xs font-semibold text-slate-700">
-                                        {{ $pengajuanTerakhir->judul }}
-                                    </p>
-                                </div>
+                        </div>
 
-                                <a href="{{ route('mahasiswa.riwayat') }}"
-                                   class="mt-4 inline-flex items-center justify-center rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-white transition hover:bg-sky-600">
+                        <!-- JUDUL YANG DISAHKAN -->
+                        <div class="px-4 py-4">
+
+                            <div class="mb-2 flex items-center gap-2">
+
+                                <svg class="h-4 w-4 shrink-0 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <path d="M4 5h16M4 10h16M4 15h10"/>
+                                    <path d="M4 20h16"/>
+                                </svg>
+
+                                <p class="text-xs font-bold text-slate-700">
+                                    Judul Skripsi yang Disahkan
+                                </p>
+
+                            </div>
+
+                            <div class="rounded-lg border border-sky-100 bg-sky-50/60 px-3.5 py-3">
+
+                                <p class="text-xs font-semibold leading-5 text-slate-700">
+                                    {{ $pengajuanTerakhir->judul }}
+                                </p>
+
+                            </div>
+
+                            <div class="mt-3 flex justify-end">
+
+                                <a
+                                    href="{{ route('mahasiswa.riwayat') }}"
+                                    class="inline-flex items-center gap-2 rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-sky-600"
+                                >
                                     Lihat Riwayat Pengajuan
+
+                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M5 12h14"/>
+                                        <path d="m13 6 6 6-6 6"/>
+                                    </svg>
                                 </a>
+
                             </div>
 
                         </div>

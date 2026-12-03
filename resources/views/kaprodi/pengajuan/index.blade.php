@@ -39,10 +39,7 @@
             @endif
 
             <header class="mb-5">
-                <p class="text-[10px] font-bold uppercase tracking-widest text-sky-700">
-                    Ketua Program Studi
-                </p>
-                <h1 class="mt-1 text-2xl font-bold text-sky-900">Pengajuan Masuk</h1>
+                <h1 class="mt-1 text-xl font-bold tracking-tight text-sky-900">Pengajuan Masuk</h1>
                 <p class="mt-1 text-xs text-slate-500">
                     Tinjau pengajuan judul mahasiswa dan tetapkan dua dosen pembimbing.
                 </p>

@@ -30,11 +30,8 @@
 
                 {{-- JUDUL HALAMAN --}}
                 <header class="mb-5">
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-sky-700">
-                        Data Pengajuan Skripsi
-                    </p>
 
-                    <h1 class="mt-1 text-xl font-bold tracking-tight text-sky-900 md:text-2xl">
+                    <h1 class="mt-1 text-xl font-bold tracking-tight text-sky-900">
                         Monitoring Pengajuan
                     </h1>
 
@@ -190,7 +187,7 @@
                                 <div class="flex gap-2 md:col-span-2">
                                     <button
                                         type="submit"
-                                        class="flex-1 rounded-md bg-blue-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-600"
+                                        class="flex-1 rounded-md bg-sky-500 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-sky-600"
                                     >
                                         Cari
                                     </button>
@@ -247,9 +244,9 @@
 
                                         $statusClass = match ($status) {
                                             'acc final' => 'bg-emerald-50 text-emerald-700',
-                                            'menunggu persetujuan kaprodi' => 'bg-blue-50 text-blue-700',
+                                            'menunggu persetujuan kaprodi' => 'bg-sky-50 text-sky-700',
                                             'menunggu review dospem' => 'bg-sky-50 text-sky-700',
-                                            'acc dospem' => 'bg-indigo-50 text-indigo-700',
+                                            'acc dospem' => 'bg-blue-50 text-blue-700',
                                             'revisi' => 'bg-amber-50 text-amber-700',
                                             'ditolak' => 'bg-red-50 text-red-700',
                                             'menunggu' => 'bg-amber-50 text-amber-700',
@@ -268,14 +265,14 @@
                                             'Acc' => 'bg-emerald-50 text-emerald-700',
                                             'Revisi' => 'bg-amber-50 text-amber-700',
                                             'Ditolak' => 'bg-red-50 text-red-700',
-                                            default => 'bg-slate-100 text-slate-500',
+                                            default => 'bg-orange-50 text-orange-700',
                                         };
 
                                         $reviewClass2 = match ($review2) {
                                             'Acc' => 'bg-emerald-50 text-emerald-700',
                                             'Revisi' => 'bg-amber-50 text-amber-700',
                                             'Ditolak' => 'bg-red-50 text-red-700',
-                                            default => 'bg-slate-100 text-slate-500',
+                                            default => 'bg-orange-50 text-orange-700',
                                         };
                                     @endphp
 
@@ -317,7 +314,7 @@
                                         </td>
 
                                         <td class="px-3 py-3 text-center align-top">
-                                            <span class="inline-flex max-w-full justify-center rounded-full px-2.5 py-1 text-center text-[10px] font-semibold {{ $statusClass }}">
+                                            <span class="inline-flex max-w-full justify-center rounded-md px-2 py-1 text-center text-[10px] font-semibold {{ $statusClass }}">
                                                 {{ $statusLabel }}
                                             </span>
                                         </td>

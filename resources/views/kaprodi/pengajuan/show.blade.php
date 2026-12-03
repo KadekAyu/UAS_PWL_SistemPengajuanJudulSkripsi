@@ -124,7 +124,7 @@
             {{-- HEADER --}}
             <header class="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 class="text-lg font-bold text-slate-800">Detail Pengajuan</h1>
+                    <h1 class="mt-1 text-xl font-bold tracking-tight text-sky-900">Detail Pengajuan</h1>
                     <p class="mt-1 text-[11px] text-slate-500">
                         Tinjau informasi, hasil review, dan proses pengesahan judul skripsi.
                     </p>
