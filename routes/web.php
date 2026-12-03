@@ -186,7 +186,7 @@ Route::middleware('auth')
             [KaprodiDashboardController::class, 'pengajuanMasuk']
         )->name('pengajuan.index');
 
-        // HALAMAN DETAIL & PENGESAHAN PENGAJUAN
+        // HALAMAN DETAIL PENGAJUAN
         Route::get(
             '/pengajuan/{pengajuan}',
             [KaprodiDashboardController::class, 'show']
@@ -194,19 +194,19 @@ Route::middleware('auth')
         ->whereNumber('pengajuan')
         ->name('pengajuan.show');
 
-        // HALAMAN RIWAYAT KEPUTUSAN
+        // HALAMAN MONITORING PENGAJUAN
         Route::get(
-            '/riwayat',
-            [KaprodiDashboardController::class, 'riwayatKeputusan']
-        )->name('riwayat');
+            '/monitoring',
+            [KaprodiDashboardController::class, 'monitoring']
+        )->name('monitoring');
 
         // PROSES PENUNJUKAN DOSEN OLEH KAPRODI
         Route::post(
             '/pengajuan/{pengajuan}/tunjuk-dospem',
             [KaprodiDashboardController::class, 'tunjukDospem']
-            )
-            ->whereNumber('pengajuan')
-            ->name('pengajuan.tunjuk-dospem');
+        )
+        ->whereNumber('pengajuan')
+        ->name('pengajuan.tunjuk-dospem');
 
         // PROSES PENGESAHAN
         Route::post(

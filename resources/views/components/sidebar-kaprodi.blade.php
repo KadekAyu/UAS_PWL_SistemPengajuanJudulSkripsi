@@ -1,14 +1,14 @@
 @php
     $isDashboard = request()->routeIs('kaprodi.dashboard');
     $isPengajuan = request()->routeIs('kaprodi.pengajuan.*');
-    $isRiwayat = request()->routeIs('kaprodi.riwayat');
+    $isMonitoring = request()->routeIs('kaprodi.monitoring');
 @endphp
 
 <!-- SIDEBAR KAPRODI -->
-<aside class="flex h-screen w-full shrink-0 flex-col border-r border-sky-100 bg-white md:sticky md:top-0 md:w-60 md:overflow-y-auto">
+<aside class="flex w-full flex-col border-b border-sky-100 bg-white md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:border-b-0 md:border-r">
 
     <!-- LOGO -->
-    <div class="shrink-0 px-5 py-5">
+    <div class="px-5 py-5">
         <p class="text-2xl font-black tracking-tight text-sky-600">
             SISTA
         </p>
@@ -19,50 +19,65 @@
     </div>
 
     <!-- NAVIGASI -->
-    <nav class="flex flex-1 flex-col gap-2 overflow-y-auto px-3 pb-3">
+    <nav class="flex gap-2 overflow-x-auto px-3 pb-3 md:flex-1 md:flex-col">
 
         <p class="px-4 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
             Ruang Akademik
         </p>
 
-        <!-- Dashboard -->
+        <!-- DASHBOARD -->
         <a href="{{ route('kaprodi.dashboard') }}"
            class="flex shrink-0 items-center gap-3 rounded-xl px-4 py-2.5 text-xs font-semibold transition {{ $isDashboard ? 'bg-sky-50 text-sky-600' : 'text-slate-600 hover:bg-slate-50' }}">
 
-            <i data-lucide="layout-grid" class="h-4 w-4 shrink-0"></i>
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3.5" y="3.5" width="7" height="7" rx="1"/>
+                <rect x="13.5" y="3.5" width="7" height="7" rx="1"/>
+                <rect x="3.5" y="13.5" width="7" height="7" rx="1"/>
+                <rect x="13.5" y="13.5" width="7" height="7" rx="1"/>
+            </svg>
 
             <span>Dashboard</span>
         </a>
 
-        <!-- Pengajuan Masuk -->
+        <!-- PENGAJUAN JUDUL -->
         <a href="{{ route('kaprodi.pengajuan.index') }}"
            class="flex shrink-0 items-center gap-3 rounded-xl px-4 py-2.5 text-xs font-semibold transition {{ $isPengajuan ? 'bg-sky-50 text-sky-600' : 'text-slate-600 hover:bg-slate-50' }}">
 
-            <i data-lucide="file-check-2" class="h-4 w-4 shrink-0"></i>
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 3.75h7l5 5V20a1 1 0 0 1-1 1H7a2 2 0 0 1-2-2V5.75a2 2 0 0 1 2-2Z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 3.75v5h5M9 13h6M9 16.5h6"/>
+            </svg>
 
-            <span>Pengajuan Masuk</span>
+            <span>Pengajuan Judul</span>
         </a>
 
-        <!-- Riwayat Keputusan -->
-        <a href="{{ route('kaprodi.riwayat') }}"
-           class="flex shrink-0 items-center gap-3 rounded-xl px-4 py-2.5 text-xs font-semibold transition {{ $isRiwayat ? 'bg-sky-50 text-sky-600' : 'text-slate-600 hover:bg-slate-50' }}">
+        <!-- MONITORING PENGAJUAN -->
+        <a href="{{ route('kaprodi.monitoring') }}"
+           class="flex shrink-0 items-center gap-3 rounded-xl px-4 py-2.5 text-xs font-semibold transition {{ $isMonitoring ? 'bg-sky-50 text-sky-600' : 'text-slate-600 hover:bg-slate-50' }}">
 
-            <i data-lucide="clock-3" class="h-4 w-4 shrink-0"></i>
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 14l4-4 3 3 6-7"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 6h4v4"/>
+            </svg>
 
-            <span>Riwayat Keputusan</span>
+            <span>Monitoring Pengajuan</span>
         </a>
 
     </nav>
 
     <!-- LOGOUT -->
-    <div class="mt-auto shrink-0 border-t border-slate-100 p-3">
+    <div class="mt-auto border-t border-slate-100 p-3">
         <form action="{{ route('logout') }}" method="POST">
             @csrf
 
             <button type="submit"
-                    class="flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50">
+                    class="flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-left text-xs font-semibold text-rose-600 transition hover:bg-rose-50">
 
-                <i data-lucide="log-out" class="h-4 w-4 shrink-0"></i>
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 17l5-5-5-5m5 5H3"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>
+                </svg>
 
                 <span>Logout</span>
             </button>
@@ -70,16 +85,3 @@
     </div>
 
 </aside>
-
-<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        if (window.lucide) {
-            window.lucide.createIcons();
-        }
-    });
-
-    if (window.lucide) {
-        window.lucide.createIcons();
-    }
-</script>
