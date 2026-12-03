@@ -11,6 +11,7 @@
             line-height: 1.6;
             margin: 40px;
             color: #000;
+            font-size: 12pt;
         }
 
         .header {
@@ -42,7 +43,8 @@
 
         .footer {
             margin-top: 50px;
-            float: right;
+            margin-left: auto;
+            width: 300px;
             text-align: center;
         }
 
@@ -134,7 +136,7 @@
 
         <p>
             Bandar Lampung,
-            {{ \Carbon\Carbon::parse($pengajuan->updated_at)->translatedFormat('d F Y') }}
+            {{ \Carbon\Carbon::parse($pengajuan->tanggal_disetujui ?? $pengajuan->updated_at)->translatedFormat('d F Y') }}
         </p>
 
         <p>Ketua Program Studi Ilmu Komputer,</p>
@@ -142,8 +144,8 @@
         <br><br><br>
 
         <p>
-            <strong>{{ $pengajuan->nama_kaprodi ?? '-' }}</strong><br>
-            NIP. {{ $pengajuan->nip_kaprodi ?? '-' }}
+            <strong>{{ $kaprodi->name ?? '-' }}</strong><br>
+            NIP. {{ $kaprodi->nip ?? '-' }}
         </p>
 
     </div>

@@ -7,7 +7,7 @@
         'acc final', 'disahkan', 'disetujui' => 'bg-emerald-50 text-emerald-700',
         'revisi' => 'bg-orange-50 text-orange-700',
         'ditolak' => 'bg-rose-50 text-rose-700',
-        'acc dospem', 'acc dosen', 'menunggu persetujuan kaprodi' => 'bg-sky-50 text-sky-700',
+        'acc dospem', 'acc dosen' => 'bg-sky-50 text-sky-700',
         default => 'bg-amber-50 text-amber-700',
     };
 
@@ -15,13 +15,9 @@
         'acc final', 'disahkan', 'disetujui' => 'bg-emerald-500',
         'revisi' => 'bg-orange-500',
         'ditolak' => 'bg-rose-500',
-        'acc dospem', 'acc dosen', 'menunggu persetujuan kaprodi' => 'bg-sky-500',
+        'acc dospem', 'acc dosen' => 'bg-sky-500',
         default => 'bg-amber-500',
     };
-
-    $namaDosenPilihan = $pengajuan->dosen_pilihan_nama ?? '-';
-    $namaDospem1 = $pengajuan->dospem_1_nama ?? null;
-    $namaDospem2 = $pengajuan->dospem_2_nama ?? null;
 @endphp
 
 <!DOCTYPE html>
@@ -279,18 +275,14 @@
 
                             <div class="space-y-3">
 
-                                <!-- USULAN DOSEN MAHASISWA -->
+                                <!-- DOSEN PILIHAN MAHASISWA -->
                                 <div>
                                     <p class="mb-1 text-[10px] font-semibold text-slate-400">
-                                        Dosen Usulan Mahasiswa
+                                        Dosen Pilihan Mahasiswa
                                     </p>
 
                                     <p class="text-xs font-semibold text-slate-700">
-                                        {{ $namaDosenPilihan }}
-                                    </p>
-
-                                    <p class="mt-1 text-[10px] leading-relaxed text-slate-400">
-                                        Dosen yang diusulkan oleh mahasiswa, bukan penetapan pembimbing resmi.
+                                        {{ $pengajuan->dosen_pilihan_nama ?? '-' }}
                                     </p>
                                 </div>
 
@@ -301,7 +293,7 @@
                                     </p>
 
                                     <p class="text-xs font-semibold text-slate-700">
-                                        {{ $namaDospem1 ?: 'Belum ditetapkan Kaprodi' }}
+                                        {{ $pengajuan->dospem_1_nama ?? 'Belum ditetapkan Kaprodi' }}
                                     </p>
                                 </div>
 
@@ -312,7 +304,7 @@
                                     </p>
 
                                     <p class="text-xs font-semibold text-slate-700">
-                                        {{ $namaDospem2 ?: 'Belum ditetapkan Kaprodi' }}
+                                        {{ $pengajuan->dospem_2_nama ?? 'Belum ditetapkan Kaprodi' }}
                                     </p>
                                 </div>
 

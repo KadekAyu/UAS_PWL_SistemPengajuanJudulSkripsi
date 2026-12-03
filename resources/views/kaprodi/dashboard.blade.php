@@ -18,7 +18,6 @@
 
         <x-sidebar-kaprodi />
 
-        <!-- KONTEN UTAMA -->
         <main class="min-w-0 flex-1">
 
             <x-topbar-kaprodi>
@@ -31,7 +30,6 @@
 
                 <!-- JUDUL DASHBOARD -->
                 <header class="mb-5">
-
                     <p class="text-[10px] font-bold uppercase tracking-widest text-sky-700">
                         Dashboard Ketua Program Studi
                     </p>
@@ -43,7 +41,6 @@
                     <p class="mt-1 text-xs text-slate-500">
                         Pantau pengajuan judul skripsi, lakukan penunjukan dosen pembimbing, dan sahkan judul setelah mendapatkan persetujuan dosen.
                     </p>
-
                 </header>
 
                 @if (session('success'))
@@ -69,7 +66,6 @@
                     ] as $card)
 
                         <article class="rounded-xl border border-slate-200 bg-white px-4 py-3">
-
                             <p class="text-xs text-slate-500">
                                 {{ $card['label'] }}
                             </p>
@@ -78,13 +74,14 @@
                                 {{ $card['value'] }}
                             </p>
 
-                            <div class="mt-2 h-1 w-9 rounded-full {{ [
-                                'sky' => 'bg-sky-400',
-                                'blue' => 'bg-blue-500',
-                                'amber' => 'bg-amber-400',
-                                'emerald' => 'bg-emerald-500',
-                            ][$card['tone']] }}"></div>
-
+                            <div class="mt-2 h-1 w-9 rounded-full {{
+                                [
+                                    'sky' => 'bg-sky-400',
+                                    'blue' => 'bg-blue-500',
+                                    'amber' => 'bg-amber-400',
+                                    'emerald' => 'bg-emerald-500',
+                                ][$card['tone']]
+                            }}"></div>
                         </article>
 
                     @endforeach
@@ -95,7 +92,6 @@
                 <section id="antrean" class="mb-5 overflow-hidden rounded-xl border border-slate-200 bg-white">
 
                     <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
-
                         <div>
                             <h2 class="text-sm font-bold text-slate-900">
                                 Pengajuan Masuk
@@ -109,13 +105,11 @@
                         <span class="rounded-full bg-amber-50 px-3 py-1 text-[10px] font-semibold text-amber-700">
                             {{ $pengajuanAktif->count() }} aktif
                         </span>
-
                     </div>
 
                     @if ($pengajuanAktif->isEmpty())
 
                         <div class="border-t border-slate-100 px-5 py-7 text-center">
-
                             <h3 class="text-xs font-semibold text-slate-700">
                                 Tidak Ada Pengajuan Aktif
                             </h3>
@@ -123,13 +117,11 @@
                             <p class="mt-1 text-xs text-slate-500">
                                 Pengajuan akan tampil di sini saat menunggu penunjukan, review dosen, atau pengesahan.
                             </p>
-
                         </div>
 
                     @else
 
                         <div class="overflow-x-auto border-t border-slate-100">
-
                             <div class="min-w-[760px]">
 
                                 <div class="grid grid-cols-[1.1fr_0.9fr_2fr_1fr_0.65fr] gap-4 bg-slate-50 px-5 py-3 text-[11px] font-semibold text-slate-500">
@@ -158,15 +150,11 @@
                                                 {{ $pengajuan->judul }}
                                             </span>
 
-                                            <span class="space-y-1">
-                                                <span class="rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-medium text-amber-700">
+                                            <!-- STATUS TANPA NAMA DOSEN -->
+                                            <span>
+                                                <span class="inline-block rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-medium text-amber-700">
                                                     {{ $pengajuan->status }}
                                                 </span>
-                                                @if ($pengajuan->nama_dospem_final)
-                                                    <span class="block text-[10px] text-slate-500">
-                                                        Dosen: {{ $pengajuan->nama_dospem_final }}
-                                                    </span>
-                                                @endif
                                             </span>
 
                                             <a href="{{ route('kaprodi.pengajuan.show', $pengajuan->id) }}"
@@ -179,9 +167,7 @@
                                     @endforeach
 
                                 </div>
-
                             </div>
-
                         </div>
 
                     @endif
@@ -192,8 +178,8 @@
                 <section id="riwayat" class="overflow-hidden rounded-xl border border-slate-200 bg-white">
 
                     <div class="px-4 py-3.5">
-
                         <div class="flex flex-wrap items-center justify-between gap-2">
+
                             <div>
                                 <h2 class="text-sm font-bold text-slate-900">
                                     Riwayat Pengesahan
@@ -207,10 +193,9 @@
                             <a href="{{ route('kaprodi.monitoring') }}"
                                class="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 px-3 py-2 text-xs font-semibold text-sky-700 transition hover:bg-sky-50">
                                 Lihat semua
-                                <span aria-hidden="true">→</span>
                             </a>
-                        </div>
 
+                        </div>
                     </div>
 
                     <div class="border-t border-slate-100">
@@ -218,7 +203,6 @@
                         @if ($riwayat->isEmpty())
 
                             <div class="px-5 py-7 text-center">
-
                                 <h3 class="text-xs font-semibold text-slate-700">
                                     Belum Ada Riwayat Pengesahan
                                 </h3>
@@ -226,32 +210,30 @@
                                 <p class="mt-1 text-xs text-slate-500">
                                     Pengajuan yang sudah disahkan Kaprodi akan ditampilkan di sini.
                                 </p>
-
                             </div>
 
                         @else
 
                             <div class="overflow-x-auto">
 
-                                <table class="w-full min-w-[760px] text-left text-xs">
+                                <table class="w-full min-w-[900px] text-left text-xs">
 
                                     <thead class="bg-slate-50 text-slate-500">
-
                                         <tr>
                                             <th class="px-5 py-3 font-semibold">Mahasiswa</th>
                                             <th class="px-5 py-3 font-semibold">Judul</th>
-                                            <th class="px-5 py-3 font-semibold">Dosen Final</th>
-                                            <th class="px-5 py-3 font-semibold">Status</th>
-                                            <th class="px-5 py-3 font-semibold">Nomor SK</th>
+                                            <th class="px-5 py-3 font-semibold">Dospem 1</th>
+                                            <th class="px-5 py-3 font-semibold">Dospem 2</th>
+                                            <th class="whitespace-nowrap px-5 py-3 font-semibold">Status</th>
+                                            <th class="whitespace-nowrap px-5 py-3 font-semibold">Nomor SK</th>
                                         </tr>
-
                                     </thead>
 
                                     <tbody class="divide-y divide-slate-100">
 
                                         @foreach ($riwayat as $item)
 
-                                            <tr>
+                                            <tr class="transition hover:bg-sky-50/50">
 
                                                 <td class="px-5 py-3">
                                                     <p class="font-semibold text-slate-800">
@@ -267,19 +249,24 @@
                                                     {{ $item->judul }}
                                                 </td>
 
+                                                <!-- DOSPEM 1 -->
                                                 <td class="px-5 py-3 text-slate-600">
-                                                    {{ $item->nama_dospem_final ?? 'Belum ditetapkan' }}
+                                                    {{ $item->nama_dospem_1 ?? 'Belum ditetapkan' }}
                                                 </td>
 
-                                                <td class="px-5 py-3">
+                                                <!-- DOSPEM 2 -->
+                                                <td class="px-5 py-3 text-slate-600">
+                                                    {{ $item->nama_dospem_2 ?? 'Belum ditetapkan' }}
+                                                </td>
 
-                                                    <span class="rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-semibold text-emerald-700">
+                                                <!-- STATUS SATU BARIS -->
+                                                <td class="whitespace-nowrap px-5 py-3">
+                                                    <span class="inline-block rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-semibold text-emerald-700">
                                                         {{ $item->status }}
                                                     </span>
-
                                                 </td>
 
-                                                <td class="px-5 py-3 font-medium text-slate-600">
+                                                <td class="whitespace-nowrap px-5 py-3 font-medium text-slate-600">
                                                     {{ $item->nomor_sk ?? '—' }}
                                                 </td>
 

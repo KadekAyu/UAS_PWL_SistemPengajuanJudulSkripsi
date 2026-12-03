@@ -17,7 +17,6 @@ class PengajuanJudulController extends Controller
         'dosen_pembimbing',
     ];
 
-    // Mengecek apakah mahasiswa masih memiliki pengajuan yang belum ditolak.
     private function hasUnrejectedSubmission(int $mahasiswaId): bool
     {
         return DB::table('pengajuan_judul')
@@ -39,6 +38,7 @@ class PengajuanJudulController extends Controller
 
         $statistics = [
             'total' => $pengajuan->count(),
+
             'pending' => $pengajuan->filter(function ($item) {
                 return in_array(strtolower(trim($item->status)), [
                     'menunggu',
@@ -47,9 +47,11 @@ class PengajuanJudulController extends Controller
                     'menunggu persetujuan kaprodi',
                 ], true);
             })->count(),
+
             'revisi' => $pengajuan->filter(function ($item) {
                 return strtolower(trim($item->status)) === 'revisi';
             })->count(),
+
             'ditolak' => $pengajuan->filter(function ($item) {
                 return strtolower(trim($item->status)) === 'ditolak';
             })->count(),
@@ -68,7 +70,26 @@ class PengajuanJudulController extends Controller
 
         abort_unless($user && $user->role === 'mahasiswa', 403);
 
-        $hasUnrejectedSubmission = $this->hasUnrejectedSubmission($user->id);
+        $pengajuanTerakhir = DB::table('pengajuan_judul')
+            ->where('mahasiswa_id', $user->id)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->first();
+
+        $statusTerakhir = strtolower(trim(
+            (string) ($pengajuanTerakhir->status ?? '')
+        ));
+
+        $modeRevisi = $statusTerakhir === 'revisi';
+
+        $hasUnrejectedSubmission = $pengajuanTerakhir !== null
+            && $statusTerakhir !== 'ditolak';
+
+        $terkunci = $hasUnrejectedSubmission && !$modeRevisi;
+
+        $pengajuanRevisi = $modeRevisi
+            ? $pengajuanTerakhir
+            : null;
 
         $dosenList = User::whereIn('role', self::DOSEN_ROLES)
             ->orderBy('name')
@@ -77,7 +98,11 @@ class PengajuanJudulController extends Controller
         return view('mahasiswa.pengajuan.create', compact(
             'user',
             'dosenList',
-            'hasUnrejectedSubmission'
+            'hasUnrejectedSubmission',
+            'terkunci',
+            'modeRevisi',
+            'pengajuanRevisi',
+            'pengajuanTerakhir'
         ));
     }
 
@@ -100,7 +125,6 @@ class PengajuanJudulController extends Controller
             'judul' => 'required|string|max:255',
             'abstrak' => 'required|string',
 
-            // Mahasiswa hanya mengusulkan satu dosen.
             'dosen_pilihan_id' => [
                 'required',
                 Rule::exists('users', 'id')->whereIn('role', self::DOSEN_ROLES),
@@ -125,7 +149,6 @@ class PengajuanJudulController extends Controller
 
         try {
             DB::transaction(function () use ($user, $validated, $file) {
-                // Periksa ulang agar mahasiswa tidak membuat pengajuan aktif ganda.
                 $masihAdaPengajuan = DB::table('pengajuan_judul')
                     ->where('mahasiswa_id', $user->id)
                     ->whereRaw('LOWER(TRIM(status)) != ?', ['ditolak'])
@@ -143,14 +166,9 @@ class PengajuanJudulController extends Controller
                     'judul' => $validated['judul'],
                     'abstrak' => $validated['abstrak'],
                     'file_proposal' => $file,
-
-                    // Usulan mahasiswa, bukan penetapan dosen resmi.
                     'dosen_pilihan_id' => $validated['dosen_pilihan_id'],
-
-                    // Dua dosen resmi ditentukan oleh Kaprodi.
                     'dospem_1_id' => null,
                     'dospem_2_id' => null,
-
                     'review_ke' => 1,
                     'status' => 'menunggu',
                     'created_at' => now(),
@@ -265,32 +283,8 @@ class PengajuanJudulController extends Controller
         abort_unless($user && $user->role === 'mahasiswa', 403);
 
         $pengajuan = DB::table('pengajuan_judul')
-            ->leftJoin(
-                'users as dosen_pilihan',
-                'pengajuan_judul.dosen_pilihan_id',
-                '=',
-                'dosen_pilihan.id'
-            )
-            ->leftJoin(
-                'users as dospem1',
-                'pengajuan_judul.dospem_1_id',
-                '=',
-                'dospem1.id'
-            )
-            ->leftJoin(
-                'users as dospem2',
-                'pengajuan_judul.dospem_2_id',
-                '=',
-                'dospem2.id'
-            )
-            ->select(
-                'pengajuan_judul.*',
-                'dosen_pilihan.name as dosen_pilihan_nama',
-                'dospem1.name as dospem_1_nama',
-                'dospem2.name as dospem_2_nama'
-            )
-            ->where('pengajuan_judul.id', $id)
-            ->where('pengajuan_judul.mahasiswa_id', $user->id)
+            ->where('id', $id)
+            ->where('mahasiswa_id', $user->id)
             ->first();
 
         if (!$pengajuan || strtolower(trim($pengajuan->status)) !== 'revisi') {
@@ -325,14 +319,11 @@ class PengajuanJudulController extends Controller
             'file_proposal.max' => 'Ukuran file proposal maksimal 5 MB.',
         ]);
 
-        $fileBaru = null;
-
         $hasil = DB::transaction(function () use (
             $id,
             $user,
             $validated,
-            $request,
-            &$fileBaru
+            $request
         ) {
             $pengajuan = DB::table('pengajuan_judul')
                 ->where('id', $id)
@@ -348,6 +339,7 @@ class PengajuanJudulController extends Controller
             }
 
             $filePath = $pengajuan->file_proposal;
+            $fileBaru = null;
 
             if ($request->hasFile('file_proposal')) {
                 $originalName = $request->file('file_proposal')->getClientOriginalName();
@@ -356,9 +348,11 @@ class PengajuanJudulController extends Controller
                 $fileBaru = $request->file('file_proposal')
                     ->storeAs('proposal', $fileName, 'public');
 
-                if ($fileBaru) {
-                    $filePath = $fileBaru;
+                if (!$fileBaru) {
+                    throw new \RuntimeException('File proposal gagal disimpan.');
                 }
+
+                $filePath = $fileBaru;
             }
 
             $reviewKeBaru = ((int) ($pengajuan->review_ke ?? 1)) + 1;
@@ -423,12 +417,6 @@ class PengajuanJudulController extends Controller
                 'dospem2.id'
             )
             ->leftJoin(
-                'users as dospem_final',
-                'pengajuan_judul.dospem_final_id',
-                '=',
-                'dospem_final.id'
-            )
-            ->leftJoin(
                 'surat_pengesahan as surat',
                 'surat.pengajuan_id',
                 '=',
@@ -439,7 +427,6 @@ class PengajuanJudulController extends Controller
                 'dosen_pilihan.name as dosen_pilihan_nama',
                 'dospem1.name as dospem_1_nama',
                 'dospem2.name as dospem_2_nama',
-                'dospem_final.name as dospem_final_nama',
                 'surat.nomor_sk',
                 'surat.tanggal_disetujui'
             )
@@ -447,19 +434,21 @@ class PengajuanJudulController extends Controller
             ->where('pengajuan_judul.mahasiswa_id', $user->id)
             ->first();
 
-        $isAccFinal = $pengajuan
-            && strtolower(trim((string) $pengajuan->status)) === 'acc final';
+        abort_unless($pengajuan, 404);
+
+        $isAccFinal = strtolower(trim((string) $pengajuan->status)) === 'acc final';
 
         if (!$isAccFinal) {
-            abort(
-                403,
-                'Surat pengesahan belum tersedia. Pengajuan harus disahkan oleh Kaprodi terlebih dahulu.'
-            );
+            abort(403, 'Surat pengesahan belum tersedia.');
         }
+
+        // Ambil akun Kaprodi dari tabel users
+        $kaprodi = User::where('role', 'kaprodi')->first();
 
         return view('mahasiswa.pengajuan.surat-pdf', compact(
             'pengajuan',
-            'user'
+            'user',
+            'kaprodi'
         ));
     }
 
