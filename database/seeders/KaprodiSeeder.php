@@ -27,7 +27,8 @@ class KaprodiSeeder extends Seeder
         User::updateOrCreate(
             ['email' => $email],
             [
-                'name' => $name,
+                'name' => 'Dr. I Made Sudarma, S.Kom., M.Cs.',
+                'nip' => '197905102005011003',
                 'password' => $password,
                 'role' => 'kaprodi',
             ]

@@ -17,28 +17,28 @@ class KaprodiDashboardController extends Controller
     {
         abort_unless($request->user()->role === 'kaprodi', 403);
 
-        // Pengajuan baru dan pengajuan yang sudah ACC Dospem.
-        $approvalStatuses = [
-            'menunggu',
-            'ACC Dospem',
-            'ACC Dosen',
-            'disetujui',
-        ];
-
         $pengajuanMasuk = DB::table('pengajuan_judul as pengajuan')
             ->join('users as mahasiswa', 'mahasiswa.id', '=', 'pengajuan.mahasiswa_id')
-            ->join('users as dospem_1', 'dospem_1.id', '=', 'pengajuan.dospem_1_id')
-            ->join('users as dospem_2', 'dospem_2.id', '=', 'pengajuan.dospem_2_id')
-            ->whereIn('pengajuan.status', $approvalStatuses)
+            ->leftJoin('users as usulan', 'usulan.id', '=', 'pengajuan.dosen_pilihan_id')
+            ->leftJoin('users as dospem_1', 'dospem_1.id', '=', 'pengajuan.dospem_1_id')
+            ->leftJoin('users as dospem_2', 'dospem_2.id', '=', 'pengajuan.dospem_2_id')
+            ->whereIn('pengajuan.status', [
+                'menunggu',
+                'Menunggu Persetujuan Kaprodi',
+            ])
             ->select([
                 'pengajuan.id',
                 'pengajuan.judul',
                 'pengajuan.abstrak',
                 'pengajuan.file_proposal',
                 'pengajuan.status',
+                'pengajuan.review_ke',
                 'pengajuan.created_at',
+                'pengajuan.updated_at',
+                'pengajuan.dosen_pilihan_id',
                 'mahasiswa.name as nama_mahasiswa',
                 'mahasiswa.npm',
+                'usulan.name as nama_dosen_pilihan',
                 'dospem_1.id as dospem_1_id',
                 'dospem_1.name as nama_dospem_1',
                 'dospem_2.id as dospem_2_id',
@@ -47,7 +47,6 @@ class KaprodiDashboardController extends Controller
             ->latest('pengajuan.updated_at')
             ->get();
 
-        // Daftar seluruh dosen yang dapat ditunjuk Kaprodi.
         $daftarDosen = DB::table('users')
             ->where('role', 'dospem')
             ->orderBy('name')
@@ -68,15 +67,21 @@ class KaprodiDashboardController extends Controller
 
         $detail = DB::table('pengajuan_judul as pengajuan')
             ->join('users as mahasiswa', 'mahasiswa.id', '=', 'pengajuan.mahasiswa_id')
-            ->join('users as dospem_1', 'dospem_1.id', '=', 'pengajuan.dospem_1_id')
-            ->join('users as dospem_2', 'dospem_2.id', '=', 'pengajuan.dospem_2_id')
+            ->leftJoin('users as usulan', 'usulan.id', '=', 'pengajuan.dosen_pilihan_id')
+            ->leftJoin('users as dospem_1', 'dospem_1.id', '=', 'pengajuan.dospem_1_id')
+            ->leftJoin('users as dospem_2', 'dospem_2.id', '=', 'pengajuan.dospem_2_id')
             ->leftJoin(
                 'surat_pengesahan as surat',
                 'surat.pengajuan_id',
                 '=',
                 'pengajuan.id'
             )
-            ->leftJoin('users as dospem_final', 'dospem_final.id', '=', 'pengajuan.dospem_final_id')
+            ->leftJoin(
+                'users as dospem_final',
+                'dospem_final.id',
+                '=',
+                'pengajuan.dospem_final_id'
+            )
             ->where('pengajuan.id', $pengajuan)
             ->select([
                 'pengajuan.id',
@@ -84,11 +89,16 @@ class KaprodiDashboardController extends Controller
                 'pengajuan.abstrak',
                 'pengajuan.file_proposal',
                 'pengajuan.status',
+                'pengajuan.review_ke',
+                'pengajuan.dosen_pilihan_id',
+                'pengajuan.dospem_1_id',
+                'pengajuan.dospem_2_id',
                 'pengajuan.dospem_final_id',
                 'pengajuan.created_at',
                 'pengajuan.updated_at',
                 'mahasiswa.name as nama_mahasiswa',
                 'mahasiswa.npm',
+                'usulan.name as nama_dosen_pilihan',
                 'dospem_1.name as nama_dospem_1',
                 'dospem_2.name as nama_dospem_2',
                 'dospem_final.name as nama_dospem_final',
@@ -110,17 +120,110 @@ class KaprodiDashboardController extends Controller
             ->select([
                 'catatan.status',
                 'catatan.catatan',
+                'catatan.review_ke',
                 'catatan.created_at',
                 'dosen.name as nama_dosen',
             ])
             ->latest('catatan.created_at')
             ->get();
 
+        $reviewKe = $detail->review_ke ?? 1;
+
+        $reviewDospem1 = null;
+        $reviewDospem2 = null;
+
+        if ($detail->dospem_1_id !== null) {
+            $reviewDospem1 = DB::table('catatan_revisi')
+                ->where('pengajuan_id', $pengajuan)
+                ->where('dosen_id', $detail->dospem_1_id)
+                ->where('review_ke', $reviewKe)
+                ->latest('created_at')
+                ->first();
+        }
+
+        if ($detail->dospem_2_id !== null) {
+            $reviewDospem2 = DB::table('catatan_revisi')
+                ->where('pengajuan_id', $pengajuan)
+                ->where('dosen_id', $detail->dospem_2_id)
+                ->where('review_ke', $reviewKe)
+                ->latest('created_at')
+                ->first();
+        }
+
         return view('kaprodi.pengajuan.show', compact(
             'detail',
             'daftarDosen',
-            'catatanRevisi'
+            'catatanRevisi',
+            'reviewDospem1',
+            'reviewDospem2'
         ));
+    }
+
+    // =====================================
+    // PENUNJUKAN DUA DOSEN PEMBIMBING
+    // =====================================
+    public function tunjukDospem(
+        Request $request,
+        int $pengajuan
+    ): RedirectResponse {
+        abort_unless($request->user()->role === 'kaprodi', 403);
+
+        $validated = $request->validate([
+            'dospem_1_id' => [
+                'required',
+                'integer',
+                Rule::exists('users', 'id')->where('role', 'dospem'),
+                'different:dospem_2_id',
+            ],
+            'dospem_2_id' => [
+                'required',
+                'integer',
+                Rule::exists('users', 'id')->where('role', 'dospem'),
+            ],
+        ], [
+            'dospem_1_id.required' => 'Dosen pembimbing 1 wajib dipilih.',
+            'dospem_2_id.required' => 'Dosen pembimbing 2 wajib dipilih.',
+            'dospem_1_id.different' => 'Dosen pembimbing 1 dan 2 harus berbeda.',
+            'dospem_1_id.exists' => 'Dosen pembimbing 1 tidak valid.',
+            'dospem_2_id.exists' => 'Dosen pembimbing 2 tidak valid.',
+        ]);
+
+        abort_if(
+            (int) $validated['dospem_1_id'] === (int) $validated['dospem_2_id'],
+            422,
+            'Dosen pembimbing 1 dan 2 harus berbeda.'
+        );
+
+        DB::transaction(function () use ($pengajuan, $validated): void {
+            $data = DB::table('pengajuan_judul')
+                ->where('id', $pengajuan)
+                ->lockForUpdate()
+                ->first();
+
+            abort_if($data === null, 404);
+
+            abort_unless(
+                strtolower(trim($data->status)) === 'menunggu',
+                422,
+                'Pengajuan ini tidak sedang menunggu penunjukan dosen pembimbing.'
+            );
+
+            DB::table('pengajuan_judul')
+                ->where('id', $pengajuan)
+                ->update([
+                    'dospem_1_id' => $validated['dospem_1_id'],
+                    'dospem_2_id' => $validated['dospem_2_id'],
+                    'status' => 'Menunggu Review Dospem',
+                    'updated_at' => now(),
+                ]);
+        });
+
+        return redirect()
+            ->route('kaprodi.pengajuan.show', $pengajuan)
+            ->with(
+                'success',
+                'Dua dosen pembimbing berhasil ditetapkan. Pengajuan diteruskan kepada kedua dosen untuk direview.'
+            );
     }
 
     // =====================================
@@ -136,8 +239,8 @@ class KaprodiDashboardController extends Controller
 
         $baseQuery = DB::table('pengajuan_judul as pengajuan')
             ->join('users as mahasiswa', 'mahasiswa.id', '=', 'pengajuan.mahasiswa_id')
-            ->join('users as dospem_1', 'dospem_1.id', '=', 'pengajuan.dospem_1_id')
-            ->join('users as dospem_2', 'dospem_2.id', '=', 'pengajuan.dospem_2_id')
+            ->leftJoin('users as dospem_1', 'dospem_1.id', '=', 'pengajuan.dospem_1_id')
+            ->leftJoin('users as dospem_2', 'dospem_2.id', '=', 'pengajuan.dospem_2_id')
             ->leftJoin(
                 'surat_pengesahan as surat',
                 'surat.pengajuan_id',
@@ -193,25 +296,26 @@ class KaprodiDashboardController extends Controller
 
         $baseQuery = DB::table('pengajuan_judul as pengajuan')
             ->join('users as mahasiswa', 'mahasiswa.id', '=', 'pengajuan.mahasiswa_id')
-            ->join('users as dospem_1', 'dospem_1.id', '=', 'pengajuan.dospem_1_id')
-            ->join('users as dospem_2', 'dospem_2.id', '=', 'pengajuan.dospem_2_id');
+            ->leftJoin('users as dospem_1', 'dospem_1.id', '=', 'pengajuan.dospem_1_id')
+            ->leftJoin('users as dospem_2', 'dospem_2.id', '=', 'pengajuan.dospem_2_id');
 
         $statistics = [
             'menunggu_penunjukan' => DB::table('pengajuan_judul')
                 ->where('status', 'menunggu')
                 ->count(),
+
             'menunggu_review' => DB::table('pengajuan_judul')
-                ->where('status', 'Menunggu Review Dospem')
+                ->whereIn('status', [
+                    'Menunggu Review Dospem',
+                    'ACC Dospem',
+                    'revisi',
+                ])
                 ->count(),
+
             'siap_disahkan' => DB::table('pengajuan_judul')
-                ->where(function ($query): void {
-                    $query->whereIn('status', ['ACC Dospem', 'ACC Dosen'])
-                        ->orWhere(function ($query): void {
-                            $query->where('status', 'disetujui')
-                                ->whereNotNull('dospem_final_id');
-                        });
-                })
+                ->where('status', 'Menunggu Persetujuan Kaprodi')
                 ->count(),
+
             'disahkan' => DB::table('pengajuan_judul')
                 ->where('status', 'ACC Final')
                 ->count(),
@@ -221,8 +325,8 @@ class KaprodiDashboardController extends Controller
             'menunggu',
             'Menunggu Review Dospem',
             'ACC Dospem',
-            'ACC Dosen',
-            'disetujui',
+            'revisi',
+            'Menunggu Persetujuan Kaprodi',
         ];
 
         $pengajuanAktif = (clone $baseQuery)
@@ -239,7 +343,10 @@ class KaprodiDashboardController extends Controller
                 'pengajuan.abstrak',
                 'pengajuan.file_proposal',
                 'pengajuan.status',
+                'pengajuan.review_ke',
                 'pengajuan.created_at',
+                'pengajuan.updated_at',
+                'pengajuan.dosen_pilihan_id',
                 'mahasiswa.name as nama_mahasiswa',
                 'mahasiswa.npm',
                 'dospem_1.id as dospem_1_id',
@@ -289,67 +396,8 @@ class KaprodiDashboardController extends Controller
     }
 
     // =====================================
-    // TAHAP 1: KAPRODI MENUNJUK DOSPEM
-    // =====================================
-    public function tunjukDospem(
-        Request $request,
-        int $pengajuan
-    ): RedirectResponse {
-        abort_unless($request->user()->role === 'kaprodi', 403);
-
-        $validated = $request->validate([
-            'dospem_final_id' => [
-                'required',
-                'integer',
-                Rule::exists('users', 'id')->where('role', 'dospem'),
-            ],
-        ]);
-
-        $message = DB::transaction(function () use ($pengajuan, $validated): string {
-            $data = DB::table('pengajuan_judul')
-                ->where('id', $pengajuan)
-                ->lockForUpdate()
-                ->first();
-
-            abort_if($data === null, 404);
-
-            abort_unless(
-                in_array($data->status, ['menunggu', 'disetujui'], true),
-                422,
-                'Pengajuan ini tidak dapat menerima penunjukan dosen.'
-            );
-
-            $isLegacyApproval = $data->status === 'disetujui';
-
-            abort_unless(
-                !$isLegacyApproval || $data->dospem_final_id === null,
-                422,
-                'Dosen final untuk pengajuan lama sudah ditunjuk.'
-            );
-
-            DB::table('pengajuan_judul')
-                ->where('id', $pengajuan)
-                ->update([
-                    'dospem_final_id' => $validated['dospem_final_id'],
-                    'status' => $isLegacyApproval
-                        ? $data->status
-                        : 'Menunggu Review Dospem',
-                    'updated_at' => now(),
-                ]);
-
-            return $isLegacyApproval
-                ? 'Dosen final berhasil ditunjuk. Pengajuan lama siap disahkan.'
-                : 'Dosen berhasil ditunjuk. Pengajuan diteruskan ke dosen pembimbing.';
-        });
-
-        return redirect()
-            ->route('kaprodi.dashboard')
-            ->with('success', $message);
-    }
-
-    // =====================================
-    // TAHAP 2: KAPRODI MENGESAHKAN JUDUL
-    // SETELAH DOSPEM MEMBERIKAN ACC
+    // PENGESAHAN JUDUL OLEH KAPRODI
+    // WAJIB KEDUA DOSEN ACC
     // =====================================
     public function sahkan(
         Request $request,
@@ -365,25 +413,48 @@ class KaprodiDashboardController extends Controller
 
             abort_if($data === null, 404);
 
-            // Hanya pengajuan yang sudah ACC Dospem yang dapat disahkan.
             abort_unless(
-                in_array($data->status, [
-                    'ACC Dospem',
-                    'ACC Dosen',
-                    'disetujui',
-                ], true),
+                $data->status === 'Menunggu Persetujuan Kaprodi',
                 422,
-                'Pengajuan ini belum mendapatkan ACC dari dosen pembimbing.'
+                'Pengajuan belum mendapatkan ACC dari kedua dosen pembimbing.'
             );
 
-            // Dosen harus sudah ditunjuk Kaprodi.
             abort_unless(
-                $data->dospem_final_id !== null,
+                $data->dospem_1_id !== null &&
+                $data->dospem_2_id !== null &&
+                $data->dospem_1_id != $data->dospem_2_id,
                 422,
-                'Dosen pembimbing belum ditunjuk oleh Kaprodi.'
+                'Dua dosen pembimbing belum ditetapkan dengan benar.'
+            );
+
+            $reviewKe = $data->review_ke ?? 1;
+
+            // Periksa keputusan TERAKHIR dari masing-masing dosen.
+            // Kedua dosen wajib memiliki keputusan terakhir berupa ACC.
+            $dosenSudahAcc = 0;
+
+            foreach ([$data->dospem_1_id, $data->dospem_2_id] as $dosenId) {
+                $reviewTerakhir = DB::table('catatan_revisi')
+                    ->where('pengajuan_id', $data->id)
+                    ->where('dosen_id', $dosenId)
+                    ->where('review_ke', $reviewKe)
+                    ->latest('created_at')
+                    ->latest('id')
+                    ->first();
+
+                if ($reviewTerakhir && $reviewTerakhir->status === 'ACC') {
+                    $dosenSudahAcc++;
+                }
+            }
+
+            abort_unless(
+                $dosenSudahAcc === 2,
+                422,
+                'Kedua dosen pembimbing belum memberikan ACC pada putaran review terbaru.'
             );
 
             $now = now();
+
             $nomorSk = sprintf(
                 'SK/%s/%06d',
                 $now->format('Y'),
@@ -415,7 +486,7 @@ class KaprodiDashboardController extends Controller
             ->route('kaprodi.dashboard')
             ->with(
                 'success',
-                'Judul berhasil disahkan dan nomor SK telah dibuat.'
+                'Judul berhasil disahkan karena kedua dosen pembimbing telah memberikan ACC. Nomor SK berhasil dibuat.'
             );
     }
 }

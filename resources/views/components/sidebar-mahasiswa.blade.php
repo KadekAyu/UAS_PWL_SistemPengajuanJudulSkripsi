@@ -1,8 +1,8 @@
 <!-- SIDEBAR MAHASISWA -->
-<aside class="flex w-full flex-col border-r border-sky-100 bg-white md:h-full md:w-60 md:shrink-0 md:overflow-y-auto">
+<aside class="flex h-screen w-full shrink-0 flex-col border-r border-sky-100 bg-white md:sticky md:top-0 md:w-60 md:overflow-y-auto">
 
     <!-- LOGO -->
-    <div class="px-5 py-5">
+    <div class="shrink-0 px-5 py-5">
         <p class="text-2xl font-black tracking-tight text-sky-600">
             SISTA
         </p>
@@ -13,7 +13,7 @@
     </div>
 
     <!-- NAVIGASI -->
-    <nav class="flex gap-2 overflow-x-auto px-3 pb-3 md:flex-1 md:flex-col">
+    <nav class="flex flex-1 flex-col gap-2 overflow-y-auto px-3 pb-3">
 
         <p class="px-4 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
             Ruang Akademik
@@ -68,7 +68,7 @@
     </nav>
 
     <!-- LOGOUT -->
-    <div class="border-t border-slate-100 p-3 md:mt-auto">
+    <div class="mt-auto shrink-0 border-t border-slate-100 p-3">
         <form action="{{ route('logout') }}" method="POST">
             @csrf
 

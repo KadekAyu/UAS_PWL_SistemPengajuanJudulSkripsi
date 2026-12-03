@@ -113,6 +113,7 @@
                         <div>
                             Kamu masih memiliki pengajuan judul yang sedang berjalan. Pengajuan judul baru hanya bisa dilakukan jika pengajuan sebelumnya berstatus ditolak.
                         </div>
+
                         <a
                             href="{{ route('mahasiswa.riwayat') }}"
                             class="shrink-0 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-amber-800 transition hover:bg-amber-100"
@@ -187,66 +188,38 @@
 
                     </div>
 
-                    <!-- PILIHAN DOSEN -->
+                    <!-- USULAN DOSEN -->
                     <div class="rounded-xl border border-sky-100 bg-white p-3.5 shadow-sm {{ $terkunci ? 'opacity-75' : '' }}">
 
-                        <h2 class="mb-3 text-xs font-bold text-slate-700">
-                            Pilihan Dosen Pembimbing
+                        <h2 class="mb-1 text-xs font-bold text-slate-700">
+                            Usulan Dosen Pembimbing <span class="text-rose-500">*</span>
                         </h2>
 
-                        <div class="form-grid grid grid-cols-2 gap-4">
+                        <p class="mb-2 text-[11px] leading-5 text-slate-500">
+                            Pilih satu dosen yang diusulkan sebagai pembimbing.
+                            Penetapan Dosen Pembimbing 1 dan Dosen Pembimbing 2
+                            akan dilakukan oleh Kaprodi.
+                        </p>
 
-                            <div>
-                                <label for="dospem_1_id" class="mb-1.5 block text-xs font-semibold text-slate-700">
-                                    Dosen Pembimbing 1 <span class="text-rose-500">*</span>
-                                </label>
+                        <select
+                            id="dosen_pilihan_id"
+                            name="dosen_pilihan_id"
+                            required
+                            {{ $terkunci ? 'disabled' : '' }}
+                            class="w-full rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-xs text-slate-700 outline-none transition focus:border-[#38B6FF] focus:ring-1 focus:ring-[#38B6FF] disabled:cursor-not-allowed disabled:bg-slate-100"
+                        >
+                            <option value="">Pilih Dosen yang Diusulkan</option>
 
-                                <select
-                                    id="dospem_1_id"
-                                    name="dospem_1_id"
-                                    required
-                                    {{ $terkunci ? 'disabled' : '' }}
-                                    class="w-full rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-xs text-slate-700 outline-none transition focus:border-[#38B6FF] focus:ring-1 focus:ring-[#38B6FF] disabled:cursor-not-allowed disabled:bg-slate-100"
+                            @foreach ($dosenList as $dosen)
+                                <option
+                                    value="{{ $dosen->id }}"
+                                    {{ old('dosen_pilihan_id') == $dosen->id ? 'selected' : '' }}
                                 >
-                                    <option value="">Pilih Dosen</option>
+                                    {{ $dosen->name }}
+                                </option>
+                            @endforeach
+                        </select>
 
-                                    @foreach ($dosenList as $dosen)
-                                        <option
-                                            value="{{ $dosen->id }}"
-                                            {{ old('dospem_1_id') == $dosen->id ? 'selected' : '' }}
-                                        >
-                                            {{ $dosen->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <div>
-                                <label for="dospem_2_id" class="mb-1.5 block text-xs font-semibold text-slate-700">
-                                    Dosen Pembimbing 2 <span class="text-rose-500">*</span>
-                                </label>
-
-                                <select
-                                    id="dospem_2_id"
-                                    name="dospem_2_id"
-                                    required
-                                    {{ $terkunci ? 'disabled' : '' }}
-                                    class="w-full rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-xs text-slate-700 outline-none transition focus:border-[#38B6FF] focus:ring-1 focus:ring-[#38B6FF] disabled:cursor-not-allowed disabled:bg-slate-100"
-                                >
-                                    <option value="">Pilih Dosen</option>
-
-                                    @foreach ($dosenList as $dosen)
-                                        <option
-                                            value="{{ $dosen->id }}"
-                                            {{ old('dospem_2_id') == $dosen->id ? 'selected' : '' }}
-                                        >
-                                            {{ $dosen->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                        </div>
                     </div>
 
                     <!-- FILE PROPOSAL -->
@@ -357,9 +330,6 @@
             const fileSize = document.getElementById('file-size');
             const fileAction = document.getElementById('file-action');
 
-            const dospem1 = document.getElementById('dospem_1_id');
-            const dospem2 = document.getElementById('dospem_2_id');
-
             fileInput.addEventListener('change', function () {
                 const file = this.files[0];
 
@@ -377,28 +347,6 @@
 
                 fileAction.textContent = 'Ganti file';
             });
-
-            function updatePilihanDosen() {
-                if (dospem1.value && dospem1.value === dospem2.value) {
-                    dospem2.value = '';
-                }
-
-                const pilihan1 = dospem1.value;
-                const pilihan2 = dospem2.value;
-
-                Array.from(dospem1.options).forEach(option => {
-                    option.disabled = option.value !== '' && option.value === pilihan2;
-                });
-
-                Array.from(dospem2.options).forEach(option => {
-                    option.disabled = option.value !== '' && option.value === pilihan1;
-                });
-            }
-
-            dospem1.addEventListener('change', updatePilihanDosen);
-            dospem2.addEventListener('change', updatePilihanDosen);
-
-            updatePilihanDosen();
         </script>
     @endunless
 

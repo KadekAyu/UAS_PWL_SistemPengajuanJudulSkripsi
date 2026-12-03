@@ -44,7 +44,7 @@
                 </p>
                 <h1 class="mt-1 text-2xl font-bold text-sky-900">Pengajuan Masuk</h1>
                 <p class="mt-1 text-xs text-slate-500">
-                    Tinjau pengajuan mahasiswa, tentukan dosen pembimbing, dan lakukan pengesahan setelah mendapat persetujuan dosen.
+                    Tinjau pengajuan judul mahasiswa dan tetapkan dua dosen pembimbing.
                 </p>
             </header>
 
@@ -52,10 +52,10 @@
                 <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
                     <div>
                         <h2 class="text-sm font-bold text-slate-900">
-                            Pengajuan Masuk
+                            Pengajuan Menunggu Penetapan
                         </h2>
                         <p class="mt-1 text-xs text-slate-500">
-                            Daftar pengajuan yang menunggu penunjukan dosen atau pengesahan akhir oleh Kaprodi.
+                            Daftar pengajuan mahasiswa yang menunggu penetapan Dosen Pembimbing 1 dan Dosen Pembimbing 2 oleh Kaprodi.
                         </p>
                     </div>
 
@@ -70,10 +70,10 @@
                             <i data-lucide="inbox" class="h-6 w-6 text-slate-400"></i>
                         </div>
                         <h3 class="mt-3 text-sm font-semibold text-slate-700">
-                            Belum Ada Pengajuan Masuk
+                            Belum Ada Pengajuan
                         </h3>
                         <p class="mt-1 text-xs text-slate-500">
-                            Pengajuan baru mahasiswa dan pengajuan yang telah mendapat ACC dosen akan ditampilkan di sini.
+                            Pengajuan baru mahasiswa akan ditampilkan di sini setelah dikirim.
                         </p>
                     </div>
                 @else

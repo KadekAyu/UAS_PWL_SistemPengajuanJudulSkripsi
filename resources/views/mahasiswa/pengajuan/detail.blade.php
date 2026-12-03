@@ -7,7 +7,7 @@
         'acc final', 'disahkan', 'disetujui' => 'bg-emerald-50 text-emerald-700',
         'revisi' => 'bg-orange-50 text-orange-700',
         'ditolak' => 'bg-rose-50 text-rose-700',
-        'acc dospem', 'acc dosen' => 'bg-sky-50 text-sky-700',
+        'acc dospem', 'acc dosen', 'menunggu persetujuan kaprodi' => 'bg-sky-50 text-sky-700',
         default => 'bg-amber-50 text-amber-700',
     };
 
@@ -15,9 +15,13 @@
         'acc final', 'disahkan', 'disetujui' => 'bg-emerald-500',
         'revisi' => 'bg-orange-500',
         'ditolak' => 'bg-rose-500',
-        'acc dospem', 'acc dosen' => 'bg-sky-500',
+        'acc dospem', 'acc dosen', 'menunggu persetujuan kaprodi' => 'bg-sky-500',
         default => 'bg-amber-500',
     };
+
+    $namaDosenPilihan = $pengajuan->dosen_pilihan_nama ?? '-';
+    $namaDospem1 = $pengajuan->dospem_1_nama ?? null;
+    $namaDospem2 = $pengajuan->dospem_2_nama ?? null;
 @endphp
 
 <!DOCTYPE html>
@@ -241,7 +245,7 @@
 
                         </section>
 
-                        <!-- SURAT PENGESAHAN (HANYA SETELAH DISAHKAN KAPRODI) -->
+                        <!-- SURAT PENGESAHAN -->
                         @if ($isSudahDisahkanKaprodi)
                             <section class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
                                 <div>
@@ -266,49 +270,58 @@
                     <!-- KOLOM SAMPING -->
                     <div class="space-y-4">
 
-                        <!-- DOSEN PEMBIMBING -->
+                        <!-- TIM PEMBIMBING -->
                         <section class="rounded-xl border border-sky-100 bg-white p-4 shadow-sm">
+
                             <h3 class="mb-3 border-b border-slate-100 pb-2 text-xs font-bold text-slate-800">
                                 Tim Pembimbing
                             </h3>
 
                             <div class="space-y-3">
+
+                                <!-- USULAN DOSEN MAHASISWA -->
                                 <div>
-                                    <p class="mb-1 text-[10px] text-slate-400">
-                                        Pilihan Mahasiswa 1
+                                    <p class="mb-1 text-[10px] font-semibold text-slate-400">
+                                        Dosen Usulan Mahasiswa
                                     </p>
+
                                     <p class="text-xs font-semibold text-slate-700">
-                                        {{ $pengajuan->dospem_1_nama ?? '-' }}
+                                        {{ $namaDosenPilihan }}
+                                    </p>
+
+                                    <p class="mt-1 text-[10px] leading-relaxed text-slate-400">
+                                        Dosen yang diusulkan oleh mahasiswa, bukan penetapan pembimbing resmi.
                                     </p>
                                 </div>
 
+                                <!-- DOSEN PEMBIMBING 1 -->
                                 <div class="border-t border-slate-100 pt-3">
-                                    <p class="mb-1 text-[10px] text-slate-400">
-                                        Pilihan Mahasiswa 2
+                                    <p class="mb-1 text-[10px] font-semibold text-slate-400">
+                                        Dosen Pembimbing 1
                                     </p>
+
                                     <p class="text-xs font-semibold text-slate-700">
-                                        {{ $pengajuan->dospem_2_nama ?? '-' }}
+                                        {{ $namaDospem1 ?: 'Belum ditetapkan Kaprodi' }}
                                     </p>
                                 </div>
 
+                                <!-- DOSEN PEMBIMBING 2 -->
                                 <div class="border-t border-slate-100 pt-3">
-                                    <p class="mb-1 text-[10px] text-slate-400">
-                                        {{ $isSudahDisahkanKaprodi ? 'Pembimbing Resmi' : 'Dosen yang Ditunjuk Kaprodi' }}
+                                    <p class="mb-1 text-[10px] font-semibold text-slate-400">
+                                        Dosen Pembimbing 2
                                     </p>
+
                                     <p class="text-xs font-semibold text-slate-700">
-                                        {{ $pengajuan->dospem_final_nama ?? 'Belum ditunjuk' }}
+                                        {{ $namaDospem2 ?: 'Belum ditetapkan Kaprodi' }}
                                     </p>
-                                    @if ($pengajuan->dospem_final_nama && !$isSudahDisahkanKaprodi)
-                                        <p class="mt-1 text-[10px] text-sky-600">
-                                            Ditunjuk untuk meninjau pengajuan.
-                                        </p>
-                                    @endif
                                 </div>
+
                             </div>
                         </section>
 
                         <!-- BERKAS PROPOSAL -->
                         <section class="rounded-xl border border-sky-100 bg-white p-4 shadow-sm">
+
                             <h3 class="mb-3 border-b border-slate-100 pb-2 text-xs font-bold text-slate-800">
                                 Berkas Proposal
                             </h3>
@@ -335,6 +348,7 @@
 
                                 Buka File PDF
                             </a>
+
                         </section>
 
                     </div>
