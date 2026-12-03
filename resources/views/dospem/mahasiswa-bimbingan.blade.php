@@ -60,7 +60,7 @@
 
                 <!-- HEADER -->
                 <header class="mb-5">
-                    <h1 class="text-xl font-bold tracking-tight text-slate-800">
+                    <h1 class="mt-1 text-xl font-bold tracking-tight text-sky-900">
                         Mahasiswa Bimbingan
                     </h1>
 
@@ -98,7 +98,7 @@
                             </div>
                         </div>
 
-                        <p class="ml-3 text-2xl font-bold tabular-nums text-slate-800">
+                       <p class="mt-1 text-2xl font-bold tracking-tight text-sky-900">
                             {{ $mahasiswaBimbingan->count() }}
                         </p>
                     </article>
@@ -269,15 +269,6 @@
                             </tbody>
                         </table>
                     </div>
-
-                    <!-- FOOTER -->
-                    @if ($mahasiswaBimbingan->count() > 0)
-                        <div class="border-t border-slate-100 px-5 py-3">
-                            <p class="text-[11px] text-slate-500">
-                                Menampilkan {{ $mahasiswaBimbingan->count() }} mahasiswa bimbingan.
-                            </p>
-                        </div>
-                    @endif
 
                 </section>
 

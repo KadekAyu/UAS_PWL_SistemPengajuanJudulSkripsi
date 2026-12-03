@@ -1,6 +1,3 @@
-@php
-    $user = auth()->user();
-@endphp
 
 <!DOCTYPE html>
 <html lang="id">
@@ -14,23 +11,57 @@
     @else
         <script src="https://cdn.tailwindcss.com"></script>
     @endif
+
+    <style>
+        .table-scroll {
+            max-height: 260px;
+            overflow-y: auto;
+            overflow-x: auto;
+        }
+
+        .table-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .table-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+
+        .table-scroll::-webkit-scrollbar-thumb {
+            background: #bae6fd;
+            border-radius: 10px;
+        }
+
+        .table-scroll::-webkit-scrollbar-thumb:hover {
+            background: #7dd3fc;
+        }
+
+        .table-scroll table {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .table-scroll thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+    </style>
 </head>
 
 <body class="min-h-screen bg-[#E8F5FF] text-slate-800">
 
     <div class="min-h-screen md:flex">
 
-        <!-- SIDEBAR DOSPEM -->
         <x-sidebar-dospem />
 
-        <!-- MAIN CONTENT -->
         <main class="min-w-0 flex-1">
 
-            <!-- TOPBAR -->
             <x-topbar-dospem>
                 <div class="flex items-center gap-2 text-xs font-medium text-slate-600">
 
-                    <!-- ICON HOME -->
                     <svg xmlns="http://www.w3.org/2000/svg"
                          class="h-4 w-4 text-slate-400"
                          fill="none"
@@ -53,43 +84,36 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/>
                     </svg>
 
-                    <span class="font-semibold text-slate-800">
-                        Dashboard
-                    </span>
-
+                    <span class="font-semibold text-slate-800">Dashboard</span>
                 </div>
             </x-topbar-dospem>
 
-            <!-- PAGE CONTENT -->
             <div class="p-4 md:p-6">
 
                 <!-- HEADER -->
                 <header class="mb-5">
-
                     <div class="mb-2 flex items-center gap-2">
                         <span class="text-[10px] font-bold tracking-wider text-sky-600">
                             DASHBOARD DOSEN PEMBIMBING
                         </span>
                     </div>
 
-                    <h1 class="text-xl font-bold tracking-tight text-slate-800">
+                    <h1 class="mt-1 text-xl font-bold tracking-tight text-sky-900">
                         Selamat datang, {{ $user->name }}
                     </h1>
 
                     <p class="mt-1 text-xs text-slate-500">
                         Pantau dan review pengajuan judul skripsi mahasiswa.
                     </p>
-
                 </header>
 
-                <!-- PESAN BERHASIL -->
+                <!-- PESAN -->
                 @if (session('success'))
                     <div class="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800">
                         {{ session('success') }}
                     </div>
                 @endif
 
-                <!-- PESAN ERROR -->
                 @if ($errors->any())
                     <div class="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
                         {{ $errors->first() }}
@@ -99,17 +123,46 @@
                 <!-- STATISTIK -->
                 <section class="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
 
-                    @foreach ([
-                        ['label' => 'Total Pengajuan', 'value' => $totalPengajuan ?? 0, 'tone' => 'sky', 'icon' => 'document'],
-                        ['label' => 'Menunggu Review', 'value' => $pengajuanMenunggu ?? 0, 'tone' => 'amber', 'icon' => 'clock'],
-                        ['label' => 'Sudah ACC', 'value' => $pengajuanDisetujui ?? 0, 'tone' => 'emerald', 'icon' => 'check'],
-                        ['label' => 'Revisi / Ditolak', 'value' => $pengajuan->whereIn('status', ['Revisi', 'revisi', 'Ditolak', 'ditolak'])->count(), 'tone' => 'rose', 'icon' => 'x'],
-                    ] as $card)
+                    @php
+                        $jumlahRevisiDitolak = $pengajuan->whereIn('status', [
+                            'Revisi',
+                            'revisi',
+                            'Ditolak',
+                            'ditolak',
+                        ])->count();
 
+                        $statistik = [
+                            [
+                                'label' => 'Total Pengajuan',
+                                'value' => $totalPengajuan,
+                                'tone' => 'sky',
+                                'icon' => 'document',
+                            ],
+                            [
+                                'label' => 'Menunggu Review',
+                                'value' => $pengajuanMenunggu,
+                                'tone' => 'amber',
+                                'icon' => 'clock',
+                            ],
+                            [
+                                'label' => 'Sudah ACC',
+                                'value' => $pengajuanDisetujui,
+                                'tone' => 'emerald',
+                                'icon' => 'check',
+                            ],
+                            [
+                                'label' => 'Revisi / Ditolak',
+                                'value' => $jumlahRevisiDitolak,
+                                'tone' => 'rose',
+                                'icon' => 'x',
+                            ],
+                        ];
+                    @endphp
+
+                    @foreach ($statistik as $card)
                         <article class="rounded-xl border border-sky-100 bg-white px-4 py-3 shadow-sm transition hover:shadow-md">
 
                             <div class="flex items-center justify-between">
-
                                 <p class="text-xs text-slate-500">
                                     {{ $card['label'] }}
                                 </p>
@@ -134,7 +187,6 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" d="m9 9 6 6m0-6-6 6"/>
                                     </svg>
                                 @endif
-
                             </div>
 
                             <p class="mt-1 text-xl font-bold text-slate-900">
@@ -151,7 +203,6 @@
                             }}"></div>
 
                         </article>
-
                     @endforeach
 
                 </section>
@@ -177,12 +228,11 @@
                                 Daftar pengajuan judul skripsi mahasiswa yang perlu direview.
                             </p>
                         </div>
-
                     </div>
 
                     @if ($pengajuanMasuk->isNotEmpty())
 
-                        <div class="overflow-x-auto">
+                        <div class="table-scroll">
                             <table class="w-full min-w-[640px] text-left text-xs">
 
                                 <thead class="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500">
@@ -220,8 +270,8 @@
                                                 <span class="rounded-full px-3 py-1 text-[10px] font-semibold {{
                                                     match($item->status) {
                                                         'ACC Dospem', 'ACC Dosen' => 'bg-emerald-50 text-emerald-700',
-                                                        'Revisi' => 'bg-orange-50 text-orange-700',
-                                                        'Ditolak' => 'bg-rose-50 text-rose-700',
+                                                        'Revisi', 'revisi' => 'bg-orange-50 text-orange-700',
+                                                        'Ditolak', 'ditolak' => 'bg-rose-50 text-rose-700',
                                                         default => 'bg-amber-50 text-amber-700',
                                                     }
                                                 }}">
@@ -253,7 +303,7 @@
                 </section>
 
                 <!-- RIWAYAT REVIEW -->
-                <section class="overflow-hidden rounded-xl border border-sky-100 bg-white pb-8 shadow-sm">
+                <section class="overflow-hidden rounded-xl border border-sky-100 bg-white shadow-sm">
 
                     <div class="flex items-center gap-3 border-b border-slate-100 px-4 py-3">
 
@@ -268,14 +318,13 @@
                             <h2 class="text-sm font-bold text-slate-900">
                                 Riwayat Review
                             </h2>
-
                         </div>
 
                     </div>
 
-                    @if (isset($riwayat) && $riwayat->isNotEmpty())
+                    @if ($riwayat->isNotEmpty())
 
-                        <div class="overflow-x-auto">
+                        <div class="table-scroll">
                             <table class="w-full min-w-[640px] text-left text-xs">
 
                                 <thead class="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500">
@@ -291,7 +340,7 @@
                                     @foreach ($riwayat as $item)
                                         <tr class="transition hover:bg-sky-50/50">
 
-                                            <td class="px-5 py-4 text-slate-600">
+                                            <td class="px-5 py-3 text-slate-600">
                                                 {{ $loop->iteration }}
                                             </td>
 
@@ -306,9 +355,9 @@
                                             <td class="px-5 py-3">
                                                 <span class="rounded-full px-3 py-1 text-[10px] font-semibold {{
                                                     match($item->status) {
-                                                        'ACC Final', 'ACC Dospem', 'ACC Dosen' => 'bg-emerald-50 text-emerald-700',
-                                                        'Revisi' => 'bg-orange-50 text-orange-700',
-                                                        'Ditolak' => 'bg-rose-50 text-rose-700',
+                                                        'ACC Final', 'ACC Dospem', 'ACC Dosen', 'ACC' => 'bg-emerald-50 text-emerald-700',
+                                                        'Revisi', 'revisi' => 'bg-orange-50 text-orange-700',
+                                                        'Ditolak', 'ditolak' => 'bg-rose-50 text-rose-700',
                                                         default => 'bg-amber-50 text-amber-700',
                                                     }
                                                 }}">
@@ -340,7 +389,6 @@
                 </section>
 
             </div>
-
         </main>
 
     </div>

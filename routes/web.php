@@ -180,13 +180,18 @@ Route::middleware('auth')
             [KaprodiDashboardController::class, 'index']
         )->name('dashboard');
 
+        // HALAMAN PROFIL KAPRODI
+        Route::get('/profil', function () {
+            return view('kaprodi.profil');
+        })->name('profil');
+
         // HALAMAN PENGAJUAN MASUK
         Route::get(
             '/pengajuan',
             [KaprodiDashboardController::class, 'pengajuanMasuk']
         )->name('pengajuan.index');
 
-        // HALAMAN DETAIL & PENGESAHAN PENGAJUAN
+        // HALAMAN DETAIL PENGAJUAN
         Route::get(
             '/pengajuan/{pengajuan}',
             [KaprodiDashboardController::class, 'show']
@@ -194,19 +199,19 @@ Route::middleware('auth')
         ->whereNumber('pengajuan')
         ->name('pengajuan.show');
 
-        // HALAMAN RIWAYAT KEPUTUSAN
+        // HALAMAN MONITORING PENGAJUAN
         Route::get(
-            '/riwayat',
-            [KaprodiDashboardController::class, 'riwayatKeputusan']
-        )->name('riwayat');
+            '/monitoring',
+            [KaprodiDashboardController::class, 'monitoring']
+        )->name('monitoring');
 
         // PROSES PENUNJUKAN DOSEN OLEH KAPRODI
         Route::post(
             '/pengajuan/{pengajuan}/tunjuk-dospem',
             [KaprodiDashboardController::class, 'tunjukDospem']
-            )
-            ->whereNumber('pengajuan')
-            ->name('pengajuan.tunjuk-dospem');
+        )
+        ->whereNumber('pengajuan')
+        ->name('pengajuan.tunjuk-dospem');
 
         // PROSES PENGESAHAN
         Route::post(
@@ -298,3 +303,5 @@ Route::post('/logout', function (Request $request) {
     return redirect('/login');
 
 })->name('logout');
+
+Route::view('/', 'landing')->name('landing');

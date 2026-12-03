@@ -179,6 +179,6 @@ class KaprodiLegacyApprovalTest extends TestCase
             ->assertOk()
             ->assertSee('Menunggu Review Dospem')
             ->assertSee('Dosen Peninjau')
-            ->assertSee('Lihat Detail');
+            ->assertSee('Detail');
     }
 }

@@ -1,15 +1,20 @@
 @php
     $user = auth()->user();
 
+    $namaDosenPilihan = $pengajuan->dosen_pilihan_nama
+        ?? $pengajuan->nama_dosen_pilihan
+        ?? optional($daftarDosen->firstWhere('id', $pengajuan->dosen_pilihan_id))->name
+        ?? '-';
+
     $namaDospem1 = $pengajuan->dospem_1_nama
         ?? $pengajuan->nama_dospem_1
         ?? optional($daftarDosen->firstWhere('id', $pengajuan->dospem_1_id))->name
-        ?? '-';
+        ?? 'Belum ditetapkan Kaprodi';
 
     $namaDospem2 = $pengajuan->dospem_2_nama
         ?? $pengajuan->nama_dospem_2
         ?? optional($daftarDosen->firstWhere('id', $pengajuan->dospem_2_id))->name
-        ?? '-';
+        ?? 'Belum ditetapkan Kaprodi';
 @endphp
 
 <!DOCTYPE html>
@@ -86,9 +91,6 @@
                     @csrf
                     @method('PUT')
 
-                    <input type="hidden" name="dospem_1_id" value="{{ $pengajuan->dospem_1_id }}">
-                    <input type="hidden" name="dospem_2_id" value="{{ $pengajuan->dospem_2_id }}">
-
                     <!-- JUDUL -->
                     <div>
                         <label for="judul" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">
@@ -132,15 +134,26 @@
                         @enderror
                     </div>
 
-                    <!-- DOSEN PEMBIMBING (TERKUNCI DARI PENGAJUAN AWAL) -->
+                    <!-- INFORMASI DOSEN -->
                     <div class="border-t border-slate-100 pt-5 space-y-4">
 
                         <div>
                             <h3 class="text-sm font-bold text-slate-800">
-                                Dosen Pembimbing
+                                Informasi Dosen Pembimbing
                             </h3>
                             <p class="mt-1 text-xs text-slate-500">
-                                Dosen pembimbing mengikuti pengajuan awal dan tidak diubah saat revisi.
+                                Pilihan dosen mahasiswa dan penetapan dosen pembimbing oleh Kaprodi tidak dapat diubah melalui form revisi.
+                            </p>
+                        </div>
+
+                        <!-- DOSEN PILIHAN MAHASISWA -->
+                        <div class="rounded-xl border border-sky-100 bg-sky-50/50 p-3.5">
+                            <p class="text-[11px] font-bold text-slate-500 mb-1">
+                                Dosen Pilihan Mahasiswa
+                            </p>
+
+                            <p class="text-sm font-semibold text-slate-800">
+                                {{ $namaDosenPilihan }}
                             </p>
                         </div>
 
@@ -151,6 +164,7 @@
                                 <p class="text-[11px] font-bold text-slate-500 mb-1">
                                     Dosen Pembimbing 1
                                 </p>
+
                                 <p class="text-sm font-semibold text-slate-800">
                                     {{ $namaDospem1 }}
                                 </p>
@@ -161,6 +175,7 @@
                                 <p class="text-[11px] font-bold text-slate-500 mb-1">
                                     Dosen Pembimbing 2
                                 </p>
+
                                 <p class="text-sm font-semibold text-slate-800">
                                     {{ $namaDospem2 }}
                                 </p>
@@ -193,6 +208,7 @@
                                     <p class="text-xs font-semibold text-slate-700 truncate">
                                         {{ basename($pengajuan->file_proposal) }}
                                     </p>
+
                                     <a
                                         href="{{ asset('storage/' . $pengajuan->file_proposal) }}"
                                         target="_blank"
@@ -219,6 +235,7 @@
                                     accept=".pdf,application/pdf"
                                     class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100"
                                 >
+
                                 <p id="file-name" class="mt-1 text-[10px] text-slate-400">
                                     Format PDF • Maksimal 5 MB
                                 </p>

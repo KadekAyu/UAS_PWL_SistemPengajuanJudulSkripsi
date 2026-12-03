@@ -87,7 +87,7 @@
 
                 <!-- HEADER -->
                 <header class="mb-5">
-                    <h1 class="text-xl font-bold tracking-tight text-slate-800">
+                    <h1 class="mt-1 text-xl font-bold tracking-tight text-sky-900">
                         Riwayat Review
                     </h1>
 

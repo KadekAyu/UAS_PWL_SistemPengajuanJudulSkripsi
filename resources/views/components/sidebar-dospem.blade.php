@@ -69,18 +69,6 @@
             <span>Riwayat Review</span>
         </a>
 
-        <!-- PROFIL -->
-        <a href="{{ route('dospem.profil') }}"
-           class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-xs font-semibold transition {{ request()->routeIs('dospem.profil') ? 'bg-sky-50 text-sky-600' : 'text-slate-600 hover:bg-slate-50' }}">
-
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <circle cx="12" cy="8" r="4"/>
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 20a8 8 0 0 1 16 0"/>
-            </svg>
-
-            <span>Profil</span>
-        </a>
-
     </nav>
 
     <!-- LOGOUT -->
