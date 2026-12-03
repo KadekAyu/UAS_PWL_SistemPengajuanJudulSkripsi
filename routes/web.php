@@ -180,6 +180,11 @@ Route::middleware('auth')
             [KaprodiDashboardController::class, 'index']
         )->name('dashboard');
 
+        // HALAMAN PROFIL KAPRODI
+        Route::get('/profil', function () {
+            return view('kaprodi.profil');
+        })->name('profil');
+
         // HALAMAN PENGAJUAN MASUK
         Route::get(
             '/pengajuan',
