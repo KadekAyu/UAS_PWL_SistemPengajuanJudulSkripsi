@@ -937,3 +937,78 @@ textarea.input-sista {
         right: 12px;
     }
 }
+
+/* Pengajuan Judul */
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+
+.form-actions {
+    margin-top: 20px !important;
+    transform: translateY(4px);
+}
+
+.page-layout {
+    height: 100vh;
+    overflow: hidden;
+}
+
+.main-content {
+    height: 100vh;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.page-content {
+    min-height: 0;
+    overflow-y: auto;
+}
+
+@media (max-width: 767px) {
+    html,
+    body,
+    .page-layout,
+    .main-content {
+        height: auto;
+        overflow: visible;
+    }
+
+    .page-content {
+        padding-left: 12px;
+        padding-right: 12px;
+        overflow-y: visible;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+}
+
+
+/* DETAIL PENGAJUAN KAPRODI */
+
+@media (min-width: 768px) {
+    body {
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    .page-layout {
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    .main-content {
+        min-height: 0;
+        overflow-y: auto;
+    }
+}

@@ -241,11 +241,11 @@
                         </section>
 
                         <!-- SURAT PENGESAHAN -->
-                        @if ($status === 'disetujui')
+                        @if ($status === 'acc final')
                             <section class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
                                 <div>
                                     <h3 class="text-xs font-bold text-emerald-800">
-                                        Judul Telah Disetujui!
+                                        Judul Telah Disahkan!
                                     </h3>
                                     <p class="mt-1 text-[10px] text-emerald-600">
                                         Surat pengesahan sudah dapat dicetak.
@@ -265,6 +265,22 @@
                     <!-- KOLOM SAMPING -->
                     <div class="space-y-4">
 
+                        <!-- DOSEN PILIHAN MAHASISWA -->
+                        <section class="rounded-xl border border-sky-100 bg-white p-4 shadow-sm">
+                            <h3 class="mb-3 border-b border-slate-100 pb-2 text-xs font-bold text-slate-800">
+                                Pilihan Dosen
+                            </h3>
+
+                            <div>
+                                <p class="mb-1 text-[10px] text-slate-400">
+                                    Preferensi Mahasiswa
+                                </p>
+                                <p class="text-xs font-semibold text-slate-700">
+                                    {{ $pengajuan->nama_dosen_pilihan ?? 'Tidak memilih dosen' }}
+                                </p>
+                            </div>
+                        </section>
+
                         <!-- DOSEN PEMBIMBING -->
                         <section class="rounded-xl border border-sky-100 bg-white p-4 shadow-sm">
                             <h3 class="mb-3 border-b border-slate-100 pb-2 text-xs font-bold text-slate-800">
@@ -277,7 +293,7 @@
                                         Pembimbing 1
                                     </p>
                                     <p class="text-xs font-semibold text-slate-700">
-                                        {{ $pengajuan->dospem_1_nama ?? '-' }}
+                                        {{ $pengajuan->dospem_1_nama ?? 'Belum ditetapkan' }}
                                     </p>
                                 </div>
 
@@ -286,7 +302,7 @@
                                         Pembimbing 2
                                     </p>
                                     <p class="text-xs font-semibold text-slate-700">
-                                        {{ $pengajuan->dospem_2_nama ?? '-' }}
+                                        {{ $pengajuan->dospem_2_nama ?? 'Belum ditetapkan' }}
                                     </p>
                                 </div>
                             </div>

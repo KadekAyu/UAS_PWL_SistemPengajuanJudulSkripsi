@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\DospemDashboardController;
 use App\Http\Controllers\KaprodiDashboardController;
+use App\Http\Controllers\KaprodiPengajuanController;
+use App\Http\Controllers\KaprodiPengesahanController;
+use App\Http\Controllers\KaprodiRiwayatController;
 use App\Http\Controllers\PengajuanJudulController;
 use App\Http\Controllers\ProfilController;
 use App\Models\User;
@@ -183,22 +186,38 @@ Route::middleware('auth')
         // HALAMAN PENGAJUAN MASUK
         Route::get(
             '/pengajuan',
-            [KaprodiDashboardController::class, 'pengajuanMasuk']
+            [KaprodiPengajuanController::class, 'pengajuanMasuk']
         )->name('pengajuan.index');
+
+        // HALAMAN DETAIL PENGAJUAN
+        Route::get(
+            '/pengajuan/{pengajuan}',
+            [KaprodiPengajuanController::class, 'show']
+        )
+        ->whereNumber('pengajuan')
+        ->name('pengajuan.show');
+
+        // PROSES PENUNJUKAN DOSPEM 1 DAN DOSPEM 2
+        Route::post(
+            '/pengajuan/{pengajuan}/tunjuk-dospem',
+            [KaprodiPengajuanController::class, 'tunjukDospem']
+        )
+        ->whereNumber('pengajuan')
+        ->name('pengajuan.tunjuk-dospem');
+
+        // PROSES PENGESAHAN JUDUL
+        Route::post(
+            '/pengajuan/{pengajuan}/sahkan',
+            [KaprodiPengesahanController::class, 'sahkan']
+        )
+        ->whereNumber('pengajuan')
+        ->name('pengajuan.sahkan');
 
         // HALAMAN RIWAYAT KEPUTUSAN
         Route::get(
             '/riwayat',
-            [KaprodiDashboardController::class, 'riwayatKeputusan']
+            [KaprodiRiwayatController::class, 'riwayatKeputusan']
         )->name('riwayat');
-
-        // PROSES PENGESAHAN
-        Route::post(
-            '/pengajuan/{pengajuan}/sahkan',
-            [KaprodiDashboardController::class, 'sahkan']
-        )
-        ->whereNumber('pengajuan')
-        ->name('pengajuan.sahkan');
 
     });
 

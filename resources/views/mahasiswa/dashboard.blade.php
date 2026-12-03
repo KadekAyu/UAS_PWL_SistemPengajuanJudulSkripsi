@@ -2,11 +2,17 @@
     $user = auth()->user();
 
     $jumlahAcc = $pengajuan->whereIn('status', [
-        'ACC Dospem',
         'ACC Dosen',
         'ACC Final',
         'Disahkan',
     ])->count();
+
+    $jumlahRevisiDitolak = $pengajuan->filter(function ($item) {
+        return in_array(strtolower(trim($item->status)), [
+            'revisi',
+            'ditolak',
+        ], true);
+    })->count();
 @endphp
 
 <!DOCTYPE html>
@@ -37,7 +43,6 @@
             <x-topbar-mahasiswa>
                 <div class="flex items-center gap-2 text-xs font-medium text-slate-600">
 
-                    <!-- ICON HOME -->
                     <svg xmlns="http://www.w3.org/2000/svg"
                          class="h-4 w-4 text-slate-400"
                          fill="none"
@@ -51,7 +56,6 @@
 
                     <span class="text-slate-400">Mahasiswa</span>
 
-                    <!-- SEPARATOR -->
                     <svg xmlns="http://www.w3.org/2000/svg"
                          class="h-3 w-3 text-slate-400"
                          fill="none"
@@ -108,10 +112,30 @@
                 <section class="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
 
                     @foreach ([
-                        ['label' => 'Total Pengajuan', 'value' => $statistics['total'] ?? 0, 'tone' => 'sky', 'icon' => 'document'],
-                        ['label' => 'Menunggu Proses', 'value' => $statistics['pending'] ?? 0, 'tone' => 'amber', 'icon' => 'clock'],
-                        ['label' => 'Sudah ACC', 'value' => $jumlahAcc, 'tone' => 'emerald', 'icon' => 'check'],
-                        ['label' => 'Revisi / Ditolak', 'value' => ($statistics['revisi'] ?? 0) + ($statistics['ditolak'] ?? 0), 'tone' => 'rose', 'icon' => 'x'],
+                        [
+                            'label' => 'Total Pengajuan',
+                            'value' => $statistics['total'] ?? $pengajuan->count(),
+                            'tone' => 'sky',
+                            'icon' => 'document'
+                        ],
+                        [
+                            'label' => 'Menunggu Proses',
+                            'value' => $statistics['pending'] ?? 0,
+                            'tone' => 'amber',
+                            'icon' => 'clock'
+                        ],
+                        [
+                            'label' => 'Sudah ACC',
+                            'value' => $jumlahAcc,
+                            'tone' => 'emerald',
+                            'icon' => 'check'
+                        ],
+                        [
+                            'label' => 'Revisi / Ditolak',
+                            'value' => $jumlahRevisiDitolak,
+                            'tone' => 'rose',
+                            'icon' => 'x'
+                        ],
                     ] as $card)
 
                         <article class="rounded-xl border border-sky-100 bg-white px-4 py-3 shadow-sm transition hover:shadow-md">
@@ -127,15 +151,18 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M7 3.75h7l5 5V20a1 1 0 0 1-1 1H7a2 2 0 0 1-2-2V5.75a2 2 0 0 1 2-2Z"/>
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M14 3.75v5h5M9 13h6M9 16.5h6"/>
                                     </svg>
+
                                 @elseif ($card['icon'] === 'clock')
                                     <svg class="h-4 w-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                                         <circle cx="12" cy="12" r="9"/>
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/>
                                     </svg>
+
                                 @elseif ($card['icon'] === 'check')
                                     <svg class="h-4 w-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6"/>
                                     </svg>
+
                                 @else
                                     <svg class="h-4 w-4 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                                         <circle cx="12" cy="12" r="9"/>
@@ -179,19 +206,30 @@
                             <h2 class="text-sm font-bold text-slate-900">
                                 Pengajuan Judul Skripsi
                             </h2>
-
                         </div>
 
                         <div class="ml-auto">
-                            <a href="{{ route('mahasiswa.pengajuan.create') }}"
-                               class="flex items-center gap-2 rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-sky-600">
 
-                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5"/>
-                                </svg>
+                            @if (!($hasUnrejectedSubmission ?? false))
 
-                                Ajukan Judul Baru
-                            </a>
+                                <a href="{{ route('mahasiswa.pengajuan.create') }}"
+                                   class="flex items-center gap-2 rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-sky-600">
+
+                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5"/>
+                                    </svg>
+
+                                    Ajukan Judul Baru
+                                </a>
+
+                            @else
+
+                                <span class="rounded-lg bg-slate-100 px-4 py-2 text-xs font-medium text-slate-500">
+                                    Pengajuan Masih Diproses
+                                </span>
+
+                            @endif
+
                         </div>
 
                     </div>
@@ -214,7 +252,6 @@
                             <h2 class="text-sm font-bold text-slate-900">
                                 Riwayat Pengajuan
                             </h2>
-
                         </div>
 
                     </div>
@@ -240,6 +277,10 @@
 
                                     @foreach ($pengajuan as $item)
 
+                                        @php
+                                            $status = strtolower(trim($item->status));
+                                        @endphp
+
                                         <tr class="transition hover:bg-sky-50/50">
 
                                             <td class="px-5 py-3 text-slate-600">
@@ -257,11 +298,11 @@
                                             <td class="px-5 py-3">
 
                                                 <span class="rounded-full px-3 py-1 text-[10px] font-semibold {{
-                                                    match($item->status) {
-                                                        'ACC Final', 'Disahkan' => 'bg-emerald-50 text-emerald-700',
-                                                        'Revisi' => 'bg-orange-50 text-orange-700',
-                                                        'Ditolak' => 'bg-rose-50 text-rose-700',
-                                                        'ACC Dospem', 'ACC Dosen' => 'bg-sky-50 text-sky-700',
+                                                    match($status) {
+                                                        'acc final', 'disahkan' => 'bg-emerald-50 text-emerald-700',
+                                                        'revisi' => 'bg-orange-50 text-orange-700',
+                                                        'ditolak' => 'bg-rose-50 text-rose-700',
+                                                        'acc dospem', 'acc dosen' => 'bg-sky-50 text-sky-700',
                                                         default => 'bg-amber-50 text-amber-700',
                                                     }
                                                 }}">
