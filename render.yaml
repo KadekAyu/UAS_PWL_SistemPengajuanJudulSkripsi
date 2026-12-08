@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: sista-pwl
+    runtime: docker
+    branch: kirana
+    plan: free
